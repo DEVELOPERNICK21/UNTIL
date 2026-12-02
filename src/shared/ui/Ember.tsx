@@ -67,7 +67,7 @@ type EmberProps = {
   onLongPress?: (timeLeft: string) => void;
 };
 
-const MOOD_COLOR: Record<
+export const MOOD_COLOR: Record<
   EmberMood,
   { hi: string; mid: string; deep: string; glow: string }
 > = {
@@ -104,7 +104,7 @@ const MOOD_COLOR: Record<
 };
 
 /** The app's colour for time that has already gone. */
-const PASSED = '#BB86FC';
+export const PASSED = '#BB86FC';
 /** The brass of the cradle and the runes. Stays the same all day; the gem changes colour. */
 const BRASS = { hi: '#F8DC8E', mid: '#D9A441', deep: '#7A5314' };
 
@@ -131,7 +131,7 @@ let emberCounter = 0;
 const clamp = (n: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, n));
 
-function useAppActive(): boolean {
+export function useAppActive(): boolean {
   const [active, setActive] = useState(
     () => !AppState.currentState || AppState.currentState === 'active',
   );
