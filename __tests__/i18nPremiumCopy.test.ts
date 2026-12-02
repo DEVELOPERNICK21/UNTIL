@@ -7,6 +7,8 @@ import {
   formatPreviewEndingMessage,
   formatRenewalTerms,
   formatSubscribeCta,
+  formatTrialCta,
+  formatTrialPriceLine,
   joinSentences,
   manageSubscriptionPath,
 } from '../src/config/paywallCopy';
@@ -32,6 +34,20 @@ describe('subscription terms keep their legal substance in every language', () =
           expect(terms.split('PRICE')).toHaveLength(3);
           expect(terms).toContain('24');
           expect(terms).toContain(manageSubscriptionPath());
+        },
+      );
+
+      it.each([1, 3, 7])(
+        'trial terms for a %s-day trial state the length, the price once, the 24-hour rule and where to cancel',
+        days => {
+          setLanguage(code);
+          const terms = formatRenewalTerms('PRICE', 'year', days);
+          expect(terms.split('PRICE')).toHaveLength(2);
+          expect(terms).toContain(String(days));
+          expect(terms).toContain('24');
+          expect(terms).toContain(manageSubscriptionPath());
+          expect(formatTrialCta(days)).toContain(String(days));
+          expect(formatTrialPriceLine('PRICE')).toContain('PRICE');
         },
       );
 

@@ -34,6 +34,12 @@ const SUBSCRIBE_CTA: Record<RenewalInterval, TranslationKey> = {
   year: 'premium.cta.subscribeYear',
 };
 
+const PERIOD: Record<RenewalInterval, TranslationKey> = {
+  week: 'premium.period.week',
+  month: 'premium.period.month',
+  year: 'premium.period.year',
+};
+
 const RENEWAL_TERMS: Record<RenewalInterval, TranslationKey> = {
   week: 'premium.renewal.week',
   month: 'premium.renewal.month',
@@ -49,11 +55,30 @@ export function formatSubscribeCta(interval: RenewalInterval): string {
 export function formatRenewalTerms(
   price: string,
   interval: RenewalInterval,
+  trialDays?: number,
 ): string {
+  if (trialDays) {
+    return t('premium.renewal.trial', {
+      count: trialDays,
+      price,
+      period: t(PERIOD[interval]),
+      path: manageSubscriptionPath(),
+    });
+  }
   return t(RENEWAL_TERMS[interval], {
     price,
     path: manageSubscriptionPath(),
   });
+}
+
+/** Button label for a plan with a store free trial: "Start 3-day free trial". */
+export function formatTrialCta(trialDays: number): string {
+  return t('premium.cta.startTrial', { count: trialDays });
+}
+
+/** Line under the trial button: what is charged once the trial ends. */
+export function formatTrialPriceLine(price: string): string {
+  return t('premium.cta.trialThen', { price });
 }
 
 export function formatPaywallSocialProof(

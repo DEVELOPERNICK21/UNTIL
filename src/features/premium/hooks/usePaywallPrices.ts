@@ -21,7 +21,16 @@ type ProductRow = {
   price: string;
   amount?: number;
   currency?: string;
+  freeTrialDays?: number;
 };
+
+/** Days of free trial the store offers on a product, or undefined when it offers none. */
+export function trialDaysOf(
+  products: ProductRow[],
+  productId: string,
+): number | undefined {
+  return products.find(x => x.productId === productId)?.freeTrialDays;
+}
 
 /** The store's own price string for a product (already in the person's currency), else a fallback. */
 export function priceLabel(
@@ -90,6 +99,12 @@ export function usePaywallPrices(
         productIds.yearlyStudent ?? 'yearly_subscription_student',
         FALLBACK_STUDENT_YEARLY_PRICE,
       ),
+      /** Free-trial days the store offers per plan; undefined when the plan has no trial. */
+      trialDays: {
+        yearly: trialDaysOf(products, productIds.yearly),
+        monthly: trialDaysOf(products, productIds.monthly),
+        weekly: trialDaysOf(products, productIds.weekly ?? 'weekly_subscription'),
+      },
       /** "Less than {price}/day" for the yearly plan. */
       yearlyPerDay: formatMoney(formatNumber, yearlyPerDay(yearlyMoney)),
       /** The monthly price × 12, struck through next to the yearly price; null unless higher. */

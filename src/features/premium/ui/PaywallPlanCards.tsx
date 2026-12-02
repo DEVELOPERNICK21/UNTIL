@@ -25,6 +25,8 @@ export type PaywallPlanOption = {
   /** Strikethrough anchor (e.g. monthly × 12) */
   comparePrice?: string;
   badge?: string;
+  /** Days of store free trial on this plan, when the store offers one to this person. */
+  trialDays?: number;
 };
 
 interface PaywallPlanCardsProps {
