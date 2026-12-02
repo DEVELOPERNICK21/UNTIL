@@ -8,6 +8,7 @@
  * isPurchaseCancelledError(e) → `{ status: 'cancelled' }` without importing the SDK.
  */
 
+import { Platform } from 'react-native';
 import Purchases, {
   LOG_LEVEL,
   PURCHASES_ERROR_CODE,
@@ -21,7 +22,9 @@ import {
   PurchaseCancelledError,
   isPurchaseCancelledError,
 } from '../domain/purchasesErrors';
+import { freeTrialDays } from '../domain/introTrial';
 import { storeProductIdsMatch, normalizeStoreProductId } from '../domain/mapProductId';
+import { keepEligibleTrials } from './introEligibility';
 import { BILLING_PRODUCT_IDS } from '../../../config/billing';
 import type {
   CustomerInfoDTO,
@@ -75,6 +78,7 @@ function toDTO(info: CustomerInfo): CustomerInfoDTO {
 }
 
 function toPackageDTO(pkg: PurchasesPackage): PurchasesPackageDTO {
+  const trialDays = freeTrialDays(pkg.product.introPrice);
   return {
     identifier: pkg.identifier,
     // Custom paywall keys off base product ids (yearly_subscription), not base-plan suffixes.
@@ -84,6 +88,7 @@ function toPackageDTO(pkg: PurchasesPackage): PurchasesPackageDTO {
     priceString: pkg.product.priceString,
     price: pkg.product.price,
     currencyCode: pkg.product.currencyCode,
+    ...(trialDays != null ? { freeTrialDays: trialDays } : {}),
   };
 }
 
@@ -145,7 +150,10 @@ export class RevenueCatPurchasesRepository implements IPurchasesRepository {
     const offerings = await Purchases.getOfferings();
     const offering = offerings.current ?? offerings.all?.['default'] ?? null;
     if (!offering) return null;
-    return toOfferingDTO(offering);
+    const dto = toOfferingDTO(offering);
+    // Apple reports the offer on the product whether or not this Apple ID can still take it.
+    // Google already picks the offer the person is eligible for.
+    return Platform.OS === 'ios' ? keepEligibleTrials(dto) : dto;
   }
 
   async purchaseProductId(productId: string): Promise<CustomerInfoDTO> {

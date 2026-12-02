@@ -17,6 +17,7 @@ const base: Prices = {
   yearlyPerDay: '$0.05',
   monthlyAnchorYearly: '$35.88',
   yearlySavings: '58%',
+  trialDays: { yearly: undefined, monthly: undefined, weekly: undefined },
 };
 
 describe('buildPaywallPlans', () => {
@@ -53,5 +54,19 @@ describe('buildPaywallPlans', () => {
       BILLING_PRODUCT_IDS.monthly,
       BILLING_PRODUCT_IDS.weekly,
     ]);
+  });
+
+  it('carries the store free trial onto the plan that has one, and only that plan', () => {
+    const withTrial: Prices = {
+      ...base,
+      trialDays: { yearly: 3, monthly: undefined, weekly: undefined },
+    };
+    const plans = buildPaywallPlans(BILLING_PRODUCT_IDS, withTrial, translate);
+    expect(plans.map(p => p.trialDays)).toEqual([3, undefined, undefined]);
+  });
+
+  it('shows no trial when the store offers none', () => {
+    const plans = buildPaywallPlans(BILLING_PRODUCT_IDS, base, translate);
+    expect(plans.every(p => p.trialDays === undefined)).toBe(true);
   });
 });

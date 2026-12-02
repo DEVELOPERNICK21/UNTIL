@@ -8,6 +8,8 @@ export type OfferingProductRow = {
   /** Numeric store price and its ISO currency, when the store reports them. */
   amount?: number;
   currency?: string;
+  /** Days of free trial the store offers this person on this product, when it does. */
+  freeTrialDays?: number;
 };
 
 export function mapOfferingPackagesToRows(
@@ -26,6 +28,9 @@ export function mapOfferingPackagesToRows(
     };
     if (pkg.description) {
       row.description = pkg.description;
+    }
+    if (pkg.freeTrialDays != null) {
+      row.freeTrialDays = pkg.freeTrialDays;
     }
     return row;
   });
