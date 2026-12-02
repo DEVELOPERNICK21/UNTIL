@@ -202,7 +202,12 @@ Events show on the product page and in search, and Apple surfaces them in Today.
 | Long description | `Set your birth date, see your life in weeks, and put the year's progress on your Home Screen. Free to start.` | 120 |
 | Badge | Special Event | |
 | Start / end | 26 December 2026 / 10 January 2027 | |
-| Image | 1920×1080, the life grid with the year highlighted | |
+| Event card image (landscape) | [`event/new-year-card-1920x1080.png`](store-listing/event/new-year-card-1920x1080.png) | 1920×1080 |
+| Event details image (portrait) | [`event/new-year-detail-1080x1920.png`](store-listing/event/new-year-detail-1080x1920.png) | 1080×1920 |
+
+Apple asks for two images, not one: a landscape card (1920×1080) and a portrait details page (1080×1920), PNG or JPEG, no alpha ([spec](https://developer.apple.com/help/app-store-connect/reference/in-app-event-media-and-audio-specifications)). The art is Ember beside a year of 52 weeks with the first one lit, and has no words, because the store prints the event name beside it and baked-in words cannot be translated. Rebuild with `python3 scripts/store-listing/build_event_ios.py`.
+
+**When to submit.** Events are reviewed like an app, and Apple has said reviews will be slower from 18 to 25 December 2026. To be live on 26 December, submit by about 10 December. In App Store Connect: your app → In-App Events → Create In-App Event, fill the fields above, then submit it for review.
 
 ### Featuring nomination (App Store Connect → Featuring Nominations)
 Free, and Apple reads them. Suggested text:
