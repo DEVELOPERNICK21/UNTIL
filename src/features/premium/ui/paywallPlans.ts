@@ -27,6 +27,7 @@ export function buildPaywallPlans(
       price: prices.yearly,
       periodLabel: t('premium.period.year'),
       renewalInterval: 'year',
+      trialDays: prices.trialDays.yearly,
       comparePrice: prices.monthlyAnchorYearly
         ? `${prices.monthlyAnchorYearly}${t('premium.period.year')}`
         : undefined,
@@ -41,6 +42,7 @@ export function buildPaywallPlans(
       price: prices.monthly,
       periodLabel: t('premium.period.month'),
       renewalInterval: 'month',
+      trialDays: prices.trialDays.monthly,
     },
   ];
 
@@ -52,6 +54,7 @@ export function buildPaywallPlans(
       price: prices.weekly,
       periodLabel: t('premium.period.week'),
       renewalInterval: 'week',
+      trialDays: prices.trialDays.weekly,
     });
   }
 

@@ -36,8 +36,6 @@ import {
   buildSubscriptionDisclosure,
   formatPaywallSocialProof,
   formatPreviewActiveBody,
-  formatRenewalTerms,
-  formatSubscribeCta,
 } from '../../../config/paywallCopy';
 import { useTranslation } from '../../../shared/i18n/useTranslation';
 import {
@@ -54,6 +52,7 @@ import { PaywallLossFrame } from './PaywallLossFrame';
 import { PaywallFeatureTiles } from './PaywallFeatureTiles';
 import { PaywallCompareStrip } from './PaywallCompareStrip';
 import { PlanCard } from './PlanCard';
+import { PaywallCta } from './PaywallCta';
 import { PaywallPlanCards } from './PaywallPlanCards';
 import { StudentVerifyModal } from './StudentVerifyModal';
 import { useStudentVerification } from '../hooks/useStudentVerification';
@@ -403,36 +402,11 @@ export function PremiumPaywallBody({
             </Text>
           )}
 
-          <TouchableOpacity
-            style={[styles.continueBtn, { backgroundColor: theme.percent }]}
+          <PaywallCta
+            plan={selectedPlan}
             onPress={() => void onBuy(selectedPlan.productId)}
             disabled={continueDisabled}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityLabel={`${formatSubscribeCta(selectedPlan.renewalInterval)}. ${formatRenewalTerms(selectedPlan.price, selectedPlan.renewalInterval)}`}
-          >
-            <Text
-              variant="body"
-              style={{
-                color: '#000',
-                fontFamily: getFontFamilyForWeight(Weight.semibold),
-              }}
-            >
-              {formatSubscribeCta(selectedPlan.renewalInterval)}
-            </Text>
-            <Text variant="micro" style={styles.continueSub}>
-              {t('premium.cta.priceLine', {
-                price: `${selectedPlan.price}${selectedPlan.periodLabel ?? ''}`,
-              })}
-            </Text>
-          </TouchableOpacity>
-
-          <Text
-            variant="caption"
-            style={[styles.renewalTerms, { color: theme.textSecondary }]}
-          >
-            {formatRenewalTerms(selectedPlan.price, selectedPlan.renewalInterval)}
-          </Text>
+          />
 
           <TouchableOpacity
             onPress={() => void onBuy(productIds.lifetime)}
@@ -668,26 +642,6 @@ const styles = StyleSheet.create({
   },
   strike: {
     textDecorationLine: 'line-through',
-  },
-  continueBtn: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: Spacing[3],
-    paddingHorizontal: Spacing[4],
-    borderRadius: Radius.full,
-    marginBottom: Spacing[2],
-  },
-  continueSub: {
-    color: 'rgba(0,0,0,0.65)',
-    marginTop: 2,
-    fontSize: 11,
-    lineHeight: 14,
-  },
-  renewalTerms: {
-    textAlign: 'center',
-    lineHeight: 18,
-    marginBottom: Spacing[2],
-    paddingHorizontal: Spacing[2],
   },
   secondaryPlanHit: {
     paddingVertical: Spacing[2],

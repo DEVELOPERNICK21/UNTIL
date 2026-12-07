@@ -55,4 +55,33 @@ describe('mapOfferingPackagesToRows', () => {
       []
     );
   });
+
+  it('passes the free-trial days through, and leaves the field off when there is none', () => {
+    const rows = mapOfferingPackagesToRows({
+      identifier: 'default',
+      packages: [
+        {
+          identifier: '$rc_annual',
+          productId: 'yearly_subscription',
+          title: 'Yearly',
+          description: '',
+          priceString: '$14.99',
+          price: 14.99,
+          currencyCode: 'USD',
+          freeTrialDays: 3,
+        },
+        {
+          identifier: '$rc_monthly',
+          productId: 'monthly_subscription',
+          title: 'Monthly',
+          description: '',
+          priceString: '$2.99',
+          price: 2.99,
+          currencyCode: 'USD',
+        },
+      ],
+    });
+    expect(rows[0].freeTrialDays).toBe(3);
+    expect('freeTrialDays' in rows[1]).toBe(false);
+  });
 });

@@ -8,6 +8,11 @@ export type PurchasesPackageDTO = {
   price: number;
   /** ISO 4217 code of the store's price, e.g. USD, INR. */
   currencyCode: string;
+  /**
+   * Days of free trial the store offers this person on this product. Absent when there is no
+   * trial, it is not free, or the person is not eligible.
+   */
+  freeTrialDays?: number;
 };
 
 export type PurchasesOfferingDTO = {
