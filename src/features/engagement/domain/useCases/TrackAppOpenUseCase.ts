@@ -1,12 +1,12 @@
 /**
- * TrackAppOpenUseCase — first-open trial start, app open count, 24h Life unlock after 3 opens.
+ * TrackAppOpenUseCase — first-open trial start, app open count, one 24h Life preview after 3 opens.
  */
 
-import type {
-  ISubscriptionRepository,
-  SyncTrialPreviewUseCase,
+import {
+  grantLifePreviewOnce,
+  type ISubscriptionRepository,
+  type SyncTrialPreviewUseCase,
 } from '../../../premium/domain';
-import { LIFE_EVENT_UNLOCK_MS } from '../../../../config/accessConstants';
 
 export class TrackAppOpenUseCase {
   constructor(
@@ -15,15 +15,17 @@ export class TrackAppOpenUseCase {
   ) {}
 
   execute(now: number = Date.now()): void {
+    // The sync sets a missing start date itself, before its first await, and reports the start.
+    // Setting the date here first would hide every new preview from it.
+    void this.syncTrialPreview?.execute(now);
+    // It skips Premium users, who still get a start date.
     if (this.subscriptionRepository.getTrialStartDate() == null) {
       this.subscriptionRepository.setTrialStartDate(now);
     }
 
     const count = this.subscriptionRepository.incrementAppOpenCount();
     if (count >= 3) {
-      this.subscriptionRepository.setLifeUnlockUntil(now + LIFE_EVENT_UNLOCK_MS);
+      grantLifePreviewOnce(this.subscriptionRepository, now);
     }
-
-    void this.syncTrialPreview?.execute(now);
   }
 }

@@ -15,6 +15,7 @@ import type { IAccountCloudStore } from '../domain/ports/IAccountCloudStore';
 import type { AccountDevice, CloudEntitlement, CloudUserProfile } from '../../../shared/types';
 import { withTimeout } from '../../../shared/utils/withTimeout';
 import { recordCrashError } from '../../../shared/analytics/analytics';
+import { isTransientNetworkError } from '../../../shared/analytics/transientErrors';
 
 /** Firestore without a created DB (or offline) can hang; fail fast so sign-in can finish. */
 const FIRESTORE_TIMEOUT_MS = 8000;
@@ -150,6 +151,8 @@ export class FirestoreAccountCloudStoreAdapter implements IAccountCloudStore {
       );
     } catch (e) {
       recordCrashError(e, 'FirestoreAccountCloudStoreAdapter.upsertDevice');
+      // A slow or missing connection keeps its own message, so it is not reported as a bug.
+      if (isTransientNetworkError(e)) throw e;
       throw new Error('Could not register this device on the account.');
     }
   }

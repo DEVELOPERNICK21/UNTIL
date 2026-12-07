@@ -32,5 +32,10 @@ export function trackNavigationStateChange(
   }
   lastScreen = screen;
   lastLoggedAt = now;
-  void logAnalyticsEvent('screen_view', { screen });
+  // `screen_name` and `screen_class` are what Firebase reads; `screen` stays for PostHog insights.
+  void logAnalyticsEvent('screen_view', {
+    screen,
+    screen_name: screen,
+    screen_class: screen,
+  });
 }

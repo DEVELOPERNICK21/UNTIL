@@ -43,13 +43,13 @@ Store purchases go through **RevenueCat**. Purchase events include `payment_prov
 
 | Event | When | Key properties |
 |-------|------|----------------|
-| `screen_view` | Navigation (auth + main stack) | `screen` |
+| `screen_view` | Navigation (auth + main stack) | `screen`, `screen_name`, `screen_class` |
 | `onboarding_step` | Carousel step | `step`, `step_name` |
 | `onboarding_complete` | User reaches Home | `exit_type`, `step`, `step_name` |
 | `premium_viewed` | Paywall shown | `source` (`limit_gate` = opened from the "more deadlines/counters" prompt) |
 | `premium_limit_hit` | Free plan tried to add a second deadline or counter | `feature` (`deadlines` or `counters`) |
 | `premium_purchase_started` | User taps a plan | `plan_id`, `source`, `price_display` |
-| `premium_purchase_completed` | Play purchase applied | `plan_id`, `source`, `price_display`, `payment_provider` |
+| `premium_purchase_completed` | Store purchase applied, on either paywall | `plan_id`, `source`, `price_display`, `payment_provider`, `value`, `currency`, `period`; `is_trial` on the RevenueCat paywall |
 | `premium_purchase_failed` / `cancelled` | Billing errors | `error_code`, `error_message`, `payment_provider` |
 | `trial_preview_started` | First in-app preview start | `trial_days`, `source` |
 | `trial_preview_ended` | Preview ended | `converted` (0 or 1), `plan_id` (if converted) |
