@@ -1,15 +1,17 @@
 /**
- * TrackLifeScreenViewedUseCase — marks Life visited and grants 24h Life access window.
+ * TrackLifeScreenViewedUseCase — marks Life visited; the first visit can start the 24h preview.
  */
 
-import type { ISubscriptionRepository } from '../../../premium/domain';
-import { LIFE_EVENT_UNLOCK_MS } from '../../../../config/accessConstants';
+import {
+  grantLifePreviewOnce,
+  type ISubscriptionRepository,
+} from '../../../premium/domain';
 
 export class TrackLifeScreenViewedUseCase {
   constructor(private readonly subscriptionRepository: ISubscriptionRepository) {}
 
   execute(now: number = Date.now()): void {
     this.subscriptionRepository.setLifeScreenViewed(true);
-    this.subscriptionRepository.setLifeUnlockUntil(now + LIFE_EVENT_UNLOCK_MS);
+    grantLifePreviewOnce(this.subscriptionRepository, now);
   }
 }

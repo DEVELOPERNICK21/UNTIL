@@ -7,6 +7,7 @@ import type {
   PaywallPresentResult,
 } from '../ports/IPaywallPresenter';
 import type { IPurchasesRepository } from '../ports/IPurchasesRepository';
+import type { CustomerInfoDTO } from '../../../../shared/types/purchases';
 import type { SyncCustomerInfoUseCase } from './SyncCustomerInfoUseCase';
 
 export class PresentRevenueCatPaywallUseCase {
@@ -18,6 +19,8 @@ export class PresentRevenueCatPaywallUseCase {
 
   async execute(options?: {
     onlyIfNeeded?: boolean;
+    /** Called after a purchase or restore with what the store now reports. */
+    onCustomerInfo?: (info: CustomerInfoDTO) => void;
   }): Promise<PaywallPresentResult> {
     const result = options?.onlyIfNeeded
       ? await this.presenter.presentIfNeeded()
@@ -26,6 +29,7 @@ export class PresentRevenueCatPaywallUseCase {
     if (result === 'purchased' || result === 'restored') {
       try {
         const info = await this.purchases.getCustomerInfo();
+        options?.onCustomerInfo?.(info);
         this.sync.execute(info);
       } catch {
         /* listener / next launch will sync */

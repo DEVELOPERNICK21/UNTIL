@@ -1,5 +1,5 @@
 /**
- * Records Life screen visits for 24h event unlock (engagement conversion).
+ * Records Life screen visits; the first one can start the one-time 24h preview.
  */
 
 import { useCallback } from 'react';

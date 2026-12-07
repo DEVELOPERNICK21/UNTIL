@@ -5,6 +5,7 @@
  */
 
 export { hasPremiumBundle } from './accessControl';
+export { grantLifePreviewOnce } from './grantLifePreview';
 export type { IPlanRecordStore } from './ports/IPlanRecordStore';
 export type { ISubscriptionRepository } from './ports/ISubscriptionRepository';
 export { getTrialDayIndex } from './trialDay';

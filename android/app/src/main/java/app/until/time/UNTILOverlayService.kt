@@ -708,17 +708,25 @@ class UNTILOverlayService : Service() {
         }
 
         fun stop(context: android.content.Context) {
-            val intent = Intent(context, UNTILOverlayService::class.java).apply {
-                action = ACTION_STOP
-            }
-            context.startService(intent)
+            // Unlike startService, stopService is allowed while the app is in the background.
+            context.stopService(Intent(context, UNTILOverlayService::class.java))
         }
 
         fun update(context: android.content.Context) {
+            // Only a running Live Island has anything to refresh. Starting the service just to
+            // update it would post its notification for someone who never turned it on.
+            if (UntilMmkv.storage(context)?.decodeBool(OVERLAY_ENABLED_KEY, false) != true) {
+                NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+                return
+            }
             val intent = Intent(context, UNTILOverlayService::class.java).apply {
                 action = ACTION_UPDATE
             }
-            context.startService(intent)
+            try {
+                context.startService(intent)
+            } catch (e: IllegalStateException) {
+                // Android refuses to start a service from the background; the next open refreshes it.
+            }
         }
     }
 }

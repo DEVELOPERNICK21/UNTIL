@@ -237,7 +237,7 @@ All events in `AnalyticsEventName` today — no renames (avoids breaking Firebas
 | Event | When | Properties | File |
 |-------|------|------------|------|
 | `premium_purchase_started` | Before `requestPurchase()` | `plan_id`, `source`, `price_display` | `PremiumPaywallBody.tsx` |
-| `premium_purchase_completed` | After RevenueCat purchase succeeds | `plan_id`, `source`, `price_display`, `payment_provider` | `PremiumPaywallBody.tsx` |
+| `premium_purchase_completed` | After a purchase succeeds on either paywall | `plan_id`, `source`, `price_display`, `payment_provider`, `value`, `currency`, `period` | `PremiumPaywallBody.tsx`, `paywallTelemetry.ts` |
 | `premium_purchase_failed` | Catch in `onBuy` (non-cancel) | `plan_id`, `error_code`, `payment_provider` | `PremiumPaywallBody.tsx` |
 | `premium_purchase_cancelled` | User cancelled | `plan_id` | `PremiumPaywallBody.tsx` |
 | `premium_restore_completed` | `restorePurchasesUseCase` returns `restored: true` | — | `di.ts` or `PremiumPaywallBody.tsx` |
@@ -254,7 +254,7 @@ Pass `source` via optional prop on `PremiumPaywallBody`:
 
 | Event | When | Properties | File |
 |-------|------|------------|------|
-| `screen_view` | Navigation state change | `screen` | `useNavigationAnalytics.ts` |
+| `screen_view` | Navigation state change | `screen`, `screen_name`, `screen_class` | `useNavigationAnalytics.ts` |
 | `share_tapped` | Share button pressed | `snapshot_type` (if known) | `ShareSnapshotScreen.tsx` |
 | `task_completed` | Task marked done | — | Daily tasks hook/screen |
 | `life_progress_viewed` | Life screen mount | — | `LifeScreen.tsx` |

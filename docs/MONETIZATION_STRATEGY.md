@@ -57,7 +57,7 @@ Nothing a person made is deleted. Someone who built 5 deadlines on Premium keeps
 4. **Lifetime decoy** — ₹1,999 makes ₹499/year the smart choice; lifetime as secondary CTA.  
 5. **Weekly as try** — ₹49/week for low commitment; not the primary upsell.  
 6. **Emotional paywall** — “Your life is passing. Start watching it.” (not “Unlock Premium”).  
-7. **24h Life preview → paywall** — modal when preview ends (`LifeUnlockEndedModal`).  
+7. **24h Life preview → paywall** — given once (`grantLifePreviewOnce`); modal when it ends (`LifeUnlockEndedModal`).  
 8. **48h paywall cooldown** — after dismissing interstitial (`paywallPrompt.ts`).  
 9. **Their own numbers first** — the paywall opens its feature section with the person's real Today, month and Life percentages and which widget shows each (`PaywallYourNumbers`). Real figures only; no invented counts.
 
