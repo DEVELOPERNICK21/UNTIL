@@ -28,20 +28,23 @@ export interface PlatformUpdate {
 
 export const APP_UPDATE: { android: PlatformUpdate; ios: PlatformUpdate } = {
   android: {
-    // 1.3 (34) is the latest build live on Play. Raise this when the next release is live.
-    latestBuild: 34,
+    // 1.3 (40) is on Play's production track at full rollout (2 Dec 2026).
+    latestBuild: 40,
     minimumBuild: 1,
     versionName: '1.3',
     storeUrl: 'https://play.google.com/store/apps/details?id=app.until.time',
-    notes: [],
+    notes: ['Fixes and stability improvements.'],
   },
   ios: {
-    // 1.0 is live and is the newest build, so nothing to prompt yet. When a newer build is live
-    // to everyone, set `latestBuild` (its build number) and `versionName`. The listing is below.
-    latestBuild: null,
+    // 1.0.3 (build 4) is Ready for Distribution in App Store Connect (7 Dec 2026).
+    latestBuild: 4,
     minimumBuild: 1,
-    versionName: null,
+    versionName: '1.0.3',
     storeUrl: 'https://apps.apple.com/app/id6813366004',
-    notes: [],
+    notes: [
+      'A clearer sign-in screen.',
+      'A refreshed Home screen with Ember.',
+      'Fixes and polish.',
+    ],
   },
 };
