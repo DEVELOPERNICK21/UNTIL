@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ROUTES, SITE_CONFIG } from '@/domain';
+import { ROUTES, downloadPath } from '@/domain';
 
 export function Header() {
   return (
@@ -36,34 +36,43 @@ export function Header() {
         >
           UNTIL
         </Link>
-        <nav aria-label="Legal" style={{ display: 'flex', gap: '0.5rem' }}>
-          <Link
-            href={ROUTES.terms}
-            style={{
-              fontSize: '0.9rem',
-              color: 'var(--text-secondary)',
-              padding: '0.65rem 0.75rem',
-              minHeight: 44,
-              display: 'inline-flex',
-              alignItems: 'center',
-            }}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <nav aria-label="Legal" style={{ display: 'flex', gap: '0.5rem' }}>
+            <Link
+              href={ROUTES.terms}
+              style={{
+                fontSize: '0.9rem',
+                color: 'var(--text-secondary)',
+                padding: '0.65rem 0.75rem',
+                minHeight: 44,
+                display: 'inline-flex',
+                alignItems: 'center',
+              }}
+            >
+              Terms
+            </Link>
+            <Link
+              href={ROUTES.privacy}
+              style={{
+                fontSize: '0.9rem',
+                color: 'var(--text-secondary)',
+                padding: '0.65rem 0.75rem',
+                minHeight: 44,
+                display: 'inline-flex',
+                alignItems: 'center',
+              }}
+            >
+              Privacy
+            </Link>
+          </nav>
+          {/* A plain link, not next/link: it answers with a redirect to a store, nothing to prefetch. */}
+          <a
+            href={downloadPath({ source: 'website', medium: 'button', campaign: 'header' })}
+            className="landing-primary-cta header-download"
           >
-            Terms
-          </Link>
-          <Link
-            href={ROUTES.privacy}
-            style={{
-              fontSize: '0.9rem',
-              color: 'var(--text-secondary)',
-              padding: '0.65rem 0.75rem',
-              minHeight: 44,
-              display: 'inline-flex',
-              alignItems: 'center',
-            }}
-          >
-            Privacy
-          </Link>
-        </nav>
+            Download
+          </a>
+        </div>
       </div>
     </header>
   );

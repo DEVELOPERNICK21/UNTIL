@@ -2,10 +2,10 @@
 
 import { HeroClockToy } from '@/components/play/HeroClockToy';
 import { CinematicHero } from '@/components/ui/cinematic-hero';
-import { LANDING_COPY, SITE_CONFIG } from '@/domain';
+import { LANDING_COPY, downloadPath } from '@/domain';
 
 export function CinematicHeroSection() {
-  const { cinematicHero, pricingCta } = LANDING_COPY;
+  const { cinematicHero, hero } = LANDING_COPY;
 
   return (
     <CinematicHero
@@ -18,9 +18,8 @@ export function CinematicHeroSection() {
       metricLabel={cinematicHero.metricLabel}
       ctaHeading={cinematicHero.ctaHeading}
       ctaDescription={cinematicHero.ctaDescription}
-      playStoreUrl={SITE_CONFIG.playStoreCtaUrl}
-      appStoreUrl={SITE_CONFIG.appStoreCtaUrl}
-      iosLabel={pricingCta.iosLabel}
+      downloadUrl={downloadPath({ source: 'website', medium: 'button', campaign: 'cinematic' })}
+      downloadLabel={hero.ctaDownload}
       heroExtra={<HeroClockToy />}
     />
   );

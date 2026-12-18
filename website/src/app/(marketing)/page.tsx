@@ -4,7 +4,7 @@ import { CinematicHeroSection } from '@/components/CinematicHeroSection';
 import { EmberCompanion } from '@/components/EmberCompanion';
 import { PricingSection } from '@/components/PricingSection';
 import { DesktopDownloadSection } from '@/components/DesktopDownloadSection';
-import { LANDING_COPY, SITE_CONFIG } from '@/domain';
+import { LANDING_COPY, SITE_CONFIG, downloadPath } from '@/domain';
 
 /** Tells search engines what this is: one free app on two platforms. No ratings are claimed. */
 const APP_JSON_LD = {
@@ -104,20 +104,10 @@ export default function HomePage() {
           }}
         >
           <a
-            href={SITE_CONFIG.appStoreCtaUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={downloadPath({ source: 'website', medium: 'button', campaign: 'hero' })}
             className="landing-primary-cta"
           >
-            {hero.ctaApple}
-          </a>
-          <a
-            href={SITE_CONFIG.playStoreCtaUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="landing-secondary-cta"
-          >
-            {hero.ctaPlay}
+            {hero.ctaDownload}
           </a>
         </div>
         <HeroScreenshotShowcase />
@@ -396,20 +386,10 @@ export default function HomePage() {
           }}
         >
           <a
-            href={SITE_CONFIG.appStoreCtaUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={downloadPath({ source: 'website', medium: 'button', campaign: 'closing' })}
             className="landing-primary-cta"
           >
-            {hero.ctaApple}
-          </a>
-          <a
-            href={SITE_CONFIG.playStoreCtaUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="landing-secondary-cta"
-          >
-            {hero.ctaPlay}
+            {hero.ctaDownload}
           </a>
         </div>
       </section>

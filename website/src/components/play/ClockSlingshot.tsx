@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ROUTES, SITE_CONFIG } from '@/domain';
+import { ROUTES, downloadPath } from '@/domain';
 import { CLOCK_HOOK_OFFSET, clockFaceRadius, drawWallClock } from './clockArt';
 
 type Vec = { x: number; y: number };
@@ -1485,12 +1485,10 @@ export function ClockSlingshot() {
             </div>
             {shareNote ? <p className="play-best">{shareNote}</p> : null}
             <a
-              href={SITE_CONFIG.playStoreCtaUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={downloadPath({ source: 'website', medium: 'button', campaign: 'play' })}
               className="play-get"
             >
-              Get UNTIL on Google Play
+              Get UNTIL
             </a>
           </div>
         </div>

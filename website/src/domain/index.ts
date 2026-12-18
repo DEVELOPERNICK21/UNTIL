@@ -6,6 +6,14 @@
 export { APP_NAME, SITE_CONFIG, ROUTES } from './config';
 export { LANDING_COPY } from './copy';
 export {
+  detectPlatform,
+  downloadPath,
+  downloadUrl,
+  parseTags,
+  storeUrl,
+} from './downloadLink';
+export type { DownloadPlatform, DownloadTags } from './downloadLink';
+export {
   TERMS_TITLE,
   TERMS_LAST_UPDATED,
   TERMS_SECTIONS,

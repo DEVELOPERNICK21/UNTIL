@@ -252,7 +252,7 @@ Change one thing at a time. Name and keywords together are one change; screensho
 | [ ] | Apple Watch screenshots uploaded to the Series 12 slot (`screenshots-watch/416x496`) | App Store Connect |
 | [ ] | Lock Screen, countdowns and free-to-start slides captured and added | design, real iPhone |
 | [ ] | Header and Search Results: `header-search/universal.png` uploaded, Preview checked on every device and in Dark Mode | App Store Connect |
-| [ ] | Provider token pasted into `APP_STORE_PROVIDER_TOKEN` and `appStoreCtaUrl` | code, 2 files |
+| [ ] | Provider token pasted into `APP_STORE_PROVIDER_TOKEN` (app and website config) | code, 2 files |
 | [ ] | New Year event submitted | mid-December |
 | [ ] | Featuring nomination sent | App Store Connect |
 | [ ] | Custom product pages and Product Page Optimization test set up | App Store Connect |

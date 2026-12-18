@@ -11,7 +11,7 @@ This is the **standalone** marketing/landing site for UNTIL : Countdown & Time L
 ## Structure
 
 - `src/domain/` — Single source of truth: config, copy, Terms of Service, Privacy Policy
-- `src/app/` — Pages: home, `/terms`, `/privacy`
+- `src/app/` — Pages: home, `/terms`, `/privacy`, and `/download`, the smart link to post everywhere (the right store for the device, or both stores and a QR code on a computer; see `docs/ATTRIBUTION.md`)
 - `src/components/` — Header, Footer, PhoneMockup, AppScreenPreview
 
 ## Run
