@@ -16,12 +16,14 @@ import {
 /** The answer depends on who asks, so this page is never cached or built ahead. */
 export const dynamic = 'force-dynamic';
 
+// No openGraph or twitter here on purpose. Next replaces the layout's whole openGraph object, image
+// included, when a page sets its own, and a link pasted into WhatsApp or Instagram would then
+// show a title with no picture. This page inherits the site's preview (title, text, image).
 export const metadata: Metadata = {
   title: 'Download',
   description: LANDING_COPY.download.metaDescription,
   // Tagged links (?src=instagram) are the same page.
   alternates: { canonical: ROUTES.download },
-  openGraph: { url: ROUTES.download },
 };
 
 type Query = Promise<Record<string, string | string[] | undefined>>;
