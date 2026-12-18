@@ -23,6 +23,13 @@ const PLAY_STORE_LISTING = 'https://play.google.com/store/apps/details?id=app.un
 const APP_STORE_ID = '6813366004';
 const APP_STORE_LISTING = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 
+/**
+ * App Store Connect > Analytics > Campaigns > "Create campaign link" shows this `pt` value. Until
+ * it is pasted here (and in src/config/storeUrls.ts for the app), App Store Connect cannot group
+ * downloads by campaign. Every App Store link the site builds uses it (docs/ATTRIBUTION.md).
+ */
+export const APP_STORE_PROVIDER_TOKEN = '';
+
 export const SITE_CONFIG = {
   /** Base URL for canonical links and sitemap */
   baseUrl:
@@ -43,20 +50,14 @@ export const SITE_CONFIG = {
     email: SUPPORT_EMAIL,
     registrationNumber: null as string | null,
   },
-  /** Store listings (plain links, for structured data and anywhere a tag is not wanted). */
+  /**
+   * Store listings, plain. Tagged links are built from these in domain/downloadLink.ts; buttons
+   * on the site do not use them, they point at the smart link (ROUTES.download).
+   */
   playStoreUrl: PLAY_STORE_LISTING,
   appStoreUrl: APP_STORE_LISTING,
   /** Numeric Apple ID: App Store Connect > App Information. Drives the iPhone Smart App Banner. */
   appStoreId: APP_STORE_ID,
-  /**
-   * The same links with a campaign, for the buttons on this site, so downloads that started on
-   * the website show up as their own source (Play: referrer; App Store: ct, which also needs the
-   * provider token in the link before App Store Connect groups it, see docs/ATTRIBUTION.md).
-   */
-  playStoreCtaUrl: `${PLAY_STORE_LISTING}&referrer=${encodeURIComponent(
-    'utm_source=website&utm_medium=button',
-  )}`,
-  appStoreCtaUrl: `${APP_STORE_LISTING}?ct=website_button&mt=8`,
   /** Desktop installers and updater manifest live on this repo's desktop-v* releases. */
   githubRepo: 'DEVELOPERNICK21/UNTIL',
   desktopDownload: {
@@ -85,4 +86,6 @@ export const ROUTES = {
   privacy: '/privacy',
   copyright: '/copyright',
   play: '/play',
+  /** The smart download link: the right store for the device, or a page with both and a QR code. */
+  download: '/download',
 } as const;

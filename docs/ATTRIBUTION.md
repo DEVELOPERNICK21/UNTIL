@@ -30,11 +30,30 @@ App Store links take a campaign name (`ct`, at most 40 characters). Build them w
 https://apps.apple.com/app/id6813366004?pt=<provider token>&ct=<source>_<medium>_<campaign>&mt=8
 ```
 
-App Store Connect only groups downloads by campaign when the link also carries your **provider token**: App Store Connect → Analytics → Campaigns → "Create campaign link" shows it. Paste it once into `APP_STORE_PROVIDER_TOKEN` (`src/config/storeUrls.ts`) and into `appStoreCtaUrl` (`website/src/domain/config.ts`). Until then the links open the app page and carry the name, but Connect cannot report on them.
+App Store Connect only groups downloads by campaign when the link also carries your **provider token**: App Store Connect → Analytics → Campaigns → "Create campaign link" shows it. Paste it once into `APP_STORE_PROVIDER_TOKEN` in `src/config/storeUrls.ts` (the app) and in `website/src/domain/config.ts` (the website and the smart link). Until then the links open the app page and carry the name, but Connect cannot report on them.
 
 Anywhere else (a web page, a poster) use the site link: `siteCampaignUrl` (`?utm_source=…&utm_medium=…`).
 
 ## What is already tagged
 
 - Shared snapshots: the caption's link is `shareInviteUrl(Platform.OS)`. Android → Play with `utm_source=share`; iPhone → the App Store with `ct=share_snapshot_viral`; anything else → the site.
-- Every store button on the website: Play with `utm_source=website&utm_medium=button`; App Store with `ct=website_button`. The pricing buttons send iPhone and iPad visitors to the App Store and everyone else to Play.
+- Every download button on the website goes through the smart link (below), tagged `src=website&med=button&cmp=<place>` where the place is `header`, `cinematic`, `hero`, `pricing`, `closing` or `play`.
+
+## The smart link: one link for every post
+
+Post `https://developernick1-until.vercel.app/download` with a tag, never the two raw store links. One link keeps the clicks together, the reader does not have to choose, and it works on any device:
+
+| Device | What `/download` does |
+|--------|-----------------------|
+| iPhone, iPod | opens the App Store listing (a 307 redirect) |
+| iPad | the page notices the touch screen and sends it to the App Store |
+| Android | opens the Google Play listing |
+| Computer, link-preview bots, search crawlers | a page with both store buttons and a QR code. The QR code points at the smart link again, so a phone that scans it lands in its own store |
+
+```
+https://developernick1-until.vercel.app/download?src=<source>&med=<medium>&cmp=<campaign>
+```
+
+`src` and `med` use the same names as the tables above; `cmp` is optional. They are cleaned to lower case letters, digits, `-` and `_` (24 characters at most) and then become Play's `utm_source`, `utm_medium` and `utm_campaign`, and the App Store's `ct` (`<source>_<medium>_<campaign>`, 40 characters at most). A link with no tags is recorded as `smartlink` / `link`. The QR code on the page is recorded as `qr` / `download-page`, with the source the visitor arrived from as the campaign.
+
+The code is `website/src/domain/downloadLink.ts` (rules, tested in `__tests__/downloadLink.test.ts`) and `website/src/app/(marketing)/download/page.tsx`. The QR code is drawn by our own encoder, `website/src/lib/qr.ts`, so the link is never sent to another service.

@@ -1178,3 +1178,90 @@ section h2,
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* The /download page: both stores and a QR code for people on a computer. */
+.header-download {
+  padding: 0.5rem 1.1rem;
+  min-height: 40px;
+  font-size: 0.9rem;
+}
+
+.download-page {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem 5rem;
+  text-align: center;
+}
+
+.download-page h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 0.75rem;
+}
+
+.download-subtitle {
+  color: var(--text-secondary);
+  margin-bottom: 2.5rem;
+}
+
+.download-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.download-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem 1.5rem;
+  background: var(--card-lighter);
+  border: 1px solid var(--divider);
+  border-radius: 1.25rem;
+}
+
+.download-card h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.download-card .landing-primary-cta,
+.download-card .landing-secondary-cta {
+  width: 100%;
+  max-width: 280px;
+}
+
+.download-qr {
+  width: 200px;
+  height: 200px;
+  border-radius: 1rem;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.download-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.download-note {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  max-width: 30ch;
+}
+
+.download-note a {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+  .download-grid {
+    grid-template-columns: 1fr;
+  }
+}

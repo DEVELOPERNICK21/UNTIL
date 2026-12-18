@@ -15,6 +15,8 @@ export const LANDING_COPY = {
     subtitle:
       'Ember, home widgets, Apple Watch and Wear OS Day %, deadlines, tasks, and shareable snapshots. Check them without opening the app.',
     cta: 'Get the app',
+    /** One button for every phone: the smart link picks the store (ROUTES.download). */
+    ctaDownload: 'Download UNTIL',
     ctaApple: 'Download on the App Store',
     ctaPlay: 'Get it on Google Play',
     playLink: 'or play the full game',
@@ -229,12 +231,26 @@ export const LANDING_COPY = {
       'Premium: month/life widgets, overlay, intervention alerts',
     ],
     ctaLabelAndroid: 'Get on Google Play',
-    iosLabel: 'Download on the',
   },
 
   cta: {
     title: 'Start seeing time clearly.',
     subtitle: 'Free on iPhone and Android.',
+  },
+
+  /** The /download page people reach from a computer: both stores and a QR code for the phone. */
+  download: {
+    title: 'Get UNTIL',
+    subtitle: 'Free on iPhone and Android.',
+    storesHeading: 'Choose your store',
+    scanHeading: 'On a computer? Scan with your phone.',
+    scanHint:
+      'Open your phone camera and point it at the code. It opens the right store for your phone.',
+    qrLabel: 'QR code. Scan it with your phone to open the UNTIL download link.',
+    desktopLine: 'Looking for the Mac or Windows app?',
+    desktopLink: 'See the desktop downloads',
+    metaDescription:
+      'Get UNTIL free on iPhone and Android. Scan the code with your phone or choose your store.',
   },
 
   footer: {

@@ -46,18 +46,21 @@ On 31 December it says "Last day of 2026". On 1 January it says "364 days left i
 
 ## Links to put in posts
 
-Each channel gets its own tag so you can see which one works. The site link is for the Instagram bio, since a bio has one link and the site lists both stores.
+**Use one link everywhere: the smart link.** `/download` opens the App Store on an iPhone, Google Play on Android, and a page with both stores and a QR code on a computer. Nobody has to choose, clicks are not split between two links, and the post does not look desperate. **Never paste the two raw store links into a caption or a bio.**
+
+Only the tag changes from channel to channel: `src` is the channel, `med` is how you posted, `cmp` is the campaign. Keep them lower case, no spaces.
 
 | Channel | Link |
 |---------|------|
-| Instagram bio | `https://developernick1-until.vercel.app/?utm_source=instagram&utm_medium=bio&utm_campaign=yearend2026` |
-| X / Twitter | App Store `https://apps.apple.com/app/id6813366004?ct=yearend_x&mt=8`<br>Play `https://play.google.com/store/apps/details?id=app.until.time&referrer=utm_source%3Dx%26utm_medium%3Dsocial%26utm_campaign%3Dyearend2026` |
-| Reddit | same pattern, with `yearend_reddit` and `utm_source%3Dreddit` |
-| WhatsApp | same pattern, with `yearend_whatsapp` and `utm_source%3Dwhatsapp` |
-| LinkedIn | same pattern, with `yearend_linkedin` and `utm_source%3Dlinkedin` |
-| TikTok and YouTube Shorts | same pattern with `tiktok` and `shorts`, in the profile link or the pinned comment |
+| Instagram bio | `https://developernick1-until.vercel.app/download?src=instagram&med=bio&cmp=yearend2026` |
+| Instagram story | `https://developernick1-until.vercel.app/download?src=instagram&med=story&cmp=yearend2026` |
+| X / Twitter | `https://developernick1-until.vercel.app/download?src=x&med=post&cmp=yearend2026` |
+| Reddit | `https://developernick1-until.vercel.app/download?src=reddit&med=post&cmp=yearend2026` |
+| WhatsApp | `https://developernick1-until.vercel.app/download?src=whatsapp&med=message&cmp=yearend2026` |
+| LinkedIn | `https://developernick1-until.vercel.app/download?src=linkedin&med=post&cmp=yearend2026` |
+| TikTok and YouTube Shorts | `https://developernick1-until.vercel.app/download?src=tiktok&med=bio&cmp=yearend2026` (change `src` to `shorts`), in the profile link or the pinned comment |
 
-Play counts these installs by source on its own. **App Store limitation:** `APP_STORE_PROVIDER_TOKEN` in `src/config/storeUrls.ts` is empty, so App Store Connect cannot group iPhone installs by the `ct=` tag. Fill it in (App Store Connect, Analytics, Campaigns, "Create campaign link", copy the `pt` value) and the iOS links become measurable.
+The tags reach the store: Play and Firebase show them as source, medium and campaign. **App Store limitation:** `APP_STORE_PROVIDER_TOKEN` (in `src/config/storeUrls.ts` and `website/src/domain/config.ts`) is empty, so App Store Connect cannot group iPhone installs by campaign. Fill it in (App Store Connect, Analytics, Campaigns, "Create campaign link", copy the `pt` value) and the iPhone installs become measurable too.
 
 ## Posting plan
 
@@ -111,7 +114,7 @@ Replace `N` with the days left on the day you post. Every caption ends with the 
 **Post 1 (with `01-days-left.mp4`):**
 > N days left in 2026.
 > I built UNTIL to show it: the year as a grid of dots, plus day, month and life, on your Home Screen and Apple Watch. Free to start.
-> iPhone: [App Store link] · Android: [Play link]
+> [link]
 
 **Post 2 (30 Dec / 31 Dec):**
 > Last day of 2026. Not a deadline, just a good moment to look at the year you had and the one that starts tomorrow.
@@ -127,7 +130,7 @@ Read each community's self-promotion rule before posting, and skip any that ban 
 > **Title:** I built an app that shows how much of the year (and your life) is left. 29 days to go.
 > I'm the solo maker. UNTIL turns time into dots: a year is 365, a life is about 4,000 weeks. It's on iPhone, Android and Apple Watch, with Home Screen and Lock Screen widgets. Free to start.
 > What I'd like feedback on: do you understand what it does in the first 10 seconds, and does it feel calm or guilt-inducing? I want calm.
-> [App Store] · [Play]
+> [link]
 
 ### LinkedIn (short, one post)
 
@@ -175,7 +178,7 @@ Keep a posting that gets saves and shares even if the install count is small; th
 ## Before you post: a short checklist
 
 - [ ] Number is current (re-run the script on the posting day)
-- [ ] The right channel link is in the caption
+- [ ] The smart link for that channel is in the caption, not the raw store links
 - [ ] "I built this" is said in community posts
 - [ ] Hindi and Marathi read by a native speaker
 - [ ] No discount, user count or claim in the caption that you cannot show

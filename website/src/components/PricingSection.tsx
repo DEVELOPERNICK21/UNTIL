@@ -1,33 +1,21 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   PRICING_PLAN_CARDS,
   PRICING_DISPLAY,
   type PricingPlanId,
 } from '@/domain/pricing';
-import { SITE_CONFIG } from '@/domain';
+import { SITE_CONFIG, downloadPath } from '@/domain';
 
 type BillingFocus = 'monthly' | 'yearly';
 
-/** The store a visitor can actually install from: the App Store on an iPhone or iPad, else Google Play. */
-function useStoreUrl(): string {
-  const [url, setUrl] = useState<string>(SITE_CONFIG.playStoreCtaUrl);
-  useEffect(() => {
-    const ua = navigator.userAgent;
-    // iPadOS 13+ reports itself as a Mac, so tell it apart by its touch screen.
-    const isIos =
-      /iPhone|iPad|iPod/.test(ua) ||
-      (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    if (isIos) setUrl(SITE_CONFIG.appStoreCtaUrl);
-  }, []);
-  return url;
-}
+/** Every plan button goes through the smart link, which sends each phone to its own store. */
+const DOWNLOAD_HREF = downloadPath({ source: 'website', medium: 'button', campaign: 'pricing' });
 
 export function PricingSection() {
   const [focus, setFocus] = useState<BillingFocus>('yearly');
   const { pricing } = SITE_CONFIG;
-  const storeUrl = useStoreUrl();
 
   const cards = PRICING_PLAN_CARDS.map(card => {
     if (card.id === 'yearly' && focus === 'yearly') {
@@ -86,7 +74,7 @@ export function PricingSection() {
             includesLabel={card.includesLabel}
             features={card.features}
             badge={card.badge}
-            href={storeUrl}
+            href={DOWNLOAD_HREF}
             highlighted={
               (focus === 'yearly' && card.id === 'yearly') ||
               (focus === 'monthly' && card.id === 'monthly')
