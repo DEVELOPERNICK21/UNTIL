@@ -19,6 +19,7 @@ import org.json.JSONObject
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Color
@@ -655,7 +656,7 @@ class UNTILWidgetWorker(
                 widgetDailyTasksCatIds.forEach { views.setViewVisibility(it, android.view.View.GONE) }
             }
             try {
-                val ember = createEmberBitmap(cache.dayProgress.coerceIn(0.0, 1.0))
+                val ember = createEmberBitmap(context, cache.dayProgress.coerceIn(0.0, 1.0))
                 if (ember != null && !ember.isRecycled) {
                     views.setImageViewBitmap(R.id.widget_daily_tasks_ember, ember)
                 }
@@ -1078,7 +1079,7 @@ class UNTILWidgetWorker(
                                 "${context.getString(R.string.widget_life_empty_line1)} ${context.getString(R.string.widget_life_empty_line2)}",
                             )
                             try {
-                                val ember = createEmberBitmap(cache.dayProgress.coerceIn(0.0, 1.0), sizePx = 160)
+                                val ember = createEmberBitmap(context, cache.dayProgress.coerceIn(0.0, 1.0), sizePx = 160)
                                 if (ember != null && !ember.isRecycled) {
                                     views.setImageViewBitmap(R.id.widget_life_dots, ember)
                                 }
@@ -1260,8 +1261,8 @@ class UNTILWidgetWorker(
                     canvas.drawCircle(kx, ky, 6.5f, currentPaint)
                 }
 
-                // Ember companion in ring center (static mood glyph)
-                drawEmberFace(canvas, center, center, ringRadius * 0.48f, clamped)
+                // Ember in the middle of the ring
+                drawEmber(context, canvas, center, center, ringRadius * 0.48f, clamped)
 
                 bitmap
             } catch (e: Exception) {
@@ -1269,106 +1270,80 @@ class UNTILWidgetWorker(
             }
         }
 
-        /** Mood colors aligned with in-app Ember (`src/ui/Ember.tsx`). */
-        private fun emberMoodColors(progress: Double): IntArray {
+        /**
+         * The picture of Ember for this part of the day. Same art and same pose rules as the app
+         * (src/shared/ui/emberPose.ts); the pictures are written by scripts/ember/build_mascot_assets.py.
+         */
+        private fun emberPoseRes(progress: Double): Int {
             val p = progress.coerceIn(0.0, 1.0)
-            // hi, mid, deep
             return when {
-                p < 0.15 -> intArrayOf(
-                    Color.parseColor("#FDE68A"),
-                    Color.parseColor("#F59E0B"),
-                    Color.parseColor("#B45309"),
-                )
-                p < 0.4 -> intArrayOf(
-                    Color.parseColor("#FDA4AF"),
-                    Color.parseColor("#FB7185"),
-                    Color.parseColor("#E11D48"),
-                )
-                p < 0.65 -> intArrayOf(
-                    Color.parseColor("#FDBA74"),
-                    Color.parseColor("#E87C20"),
-                    Color.parseColor("#C2410C"),
-                )
-                p < 0.85 -> intArrayOf(
-                    Color.parseColor("#C4B5FD"),
-                    Color.parseColor("#8B5CF6"),
-                    Color.parseColor("#5B21B6"),
-                )
-                else -> intArrayOf(
-                    Color.parseColor("#A5B4FC"),
-                    Color.parseColor("#6366F1"),
-                    Color.parseColor("#312E81"),
-                )
+                p >= 0.93 -> R.drawable.ember_sleepy
+                p < 0.15 -> R.drawable.ember_wave
+                p < 0.4 -> R.drawable.ember_happy
+                p < 0.65 -> R.drawable.ember_idle
+                p < 0.85 -> R.drawable.ember_proud
+                else -> R.drawable.ember_calm
             }
         }
 
-        private fun drawEmberFace(
+        /** The colour of the light around Ember. The flame itself stays orange. */
+        private fun emberGlowColor(progress: Double): Int {
+            val p = progress.coerceIn(0.0, 1.0)
+            return Color.parseColor(
+                when {
+                    p < 0.15 -> "#F59E0B"
+                    p < 0.4 -> "#FB7185"
+                    p < 0.65 -> "#E87C20"
+                    p < 0.85 -> "#8B5CF6"
+                    else -> "#6366F1"
+                },
+            )
+        }
+
+        /** Draws Ember centred on (cx, cy), about `radius * 2` tall, with a soft light behind. */
+        private fun drawEmber(
+            context: Context,
             canvas: Canvas,
             cx: Float,
             cy: Float,
             radius: Float,
             progress: Double,
         ) {
-            val colors = emberMoodColors(progress)
-            val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.FILL
-                color = colors[1]
-                alpha = 70
-            }
-            canvas.drawCircle(cx, cy, radius * 1.18f, glow)
-
-            val body = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.FILL
+            val glow = emberGlowColor(progress)
+            val glowRadius = radius * 1.2f
+            val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = android.graphics.RadialGradient(
-                    cx - radius * 0.25f,
-                    cy - radius * 0.3f,
-                    radius * 1.1f,
-                    intArrayOf(Color.WHITE, colors[0], colors[1], colors[2]),
-                    floatArrayOf(0f, 0.28f, 0.65f, 1f),
+                    cx,
+                    cy,
+                    glowRadius,
+                    intArrayOf(
+                        Color.argb(128, Color.red(glow), Color.green(glow), Color.blue(glow)),
+                        Color.argb(0, Color.red(glow), Color.green(glow), Color.blue(glow)),
+                    ),
+                    floatArrayOf(0.35f, 1f),
                     android.graphics.Shader.TileMode.CLAMP,
                 )
             }
-            canvas.drawCircle(cx, cy, radius, body)
+            canvas.drawCircle(cx, cy, glowRadius, glowPaint)
 
-            val eyePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.FILL
-                color = Color.parseColor("#FFF8E7")
-            }
-            val pupil = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.FILL
-                color = colors[2]
-            }
-            val eyeY = cy - radius * 0.08f
-            val eyeOff = radius * 0.28f
-            val eyeR = radius * 0.12f
-            canvas.drawCircle(cx - eyeOff, eyeY, eyeR, eyePaint)
-            canvas.drawCircle(cx + eyeOff, eyeY, eyeR, eyePaint)
-            canvas.drawCircle(cx - eyeOff, eyeY, eyeR * 0.45f, pupil)
-            canvas.drawCircle(cx + eyeOff, eyeY, eyeR * 0.45f, pupil)
-
-            val smile = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = (radius * 0.1f).coerceAtLeast(2f)
-                strokeCap = Paint.Cap.ROUND
-                color = Color.WHITE
-                alpha = 220
-            }
-            val smileRect = android.graphics.RectF(
-                cx - radius * 0.38f,
-                cy + radius * 0.02f,
-                cx + radius * 0.38f,
-                cy + radius * 0.55f,
+            val picture = BitmapFactory.decodeResource(context.resources, emberPoseRes(progress)) ?: return
+            // The picture leaves a margin around the character, so it is drawn a little larger.
+            val half = radius * 1.2f
+            canvas.drawBitmap(
+                picture,
+                null,
+                android.graphics.RectF(cx - half, cy - half, cx + half, cy + half),
+                Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG),
             )
-            canvas.drawArc(smileRect, 25f, 130f, false, smile)
         }
 
-        /** Small Ember bitmap for Tasks corner (~28–32dp @xxhdpi). */
-        private fun createEmberBitmap(progress: Double, sizePx: Int = 96): Bitmap? {
+        /** Small Ember bitmap for the Tasks corner and the empty Life widget. */
+        private fun createEmberBitmap(context: Context, progress: Double, sizePx: Int = 96): Bitmap? {
             return try {
                 val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(bitmap)
                 val c = sizePx / 2f
-                drawEmberFace(canvas, c, c, c * 0.72f, progress)
+                drawEmber(context, canvas, c, c, c * 0.8f, progress)
                 bitmap
             } catch (_: Exception) {
                 null

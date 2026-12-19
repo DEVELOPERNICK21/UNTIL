@@ -10,6 +10,7 @@
 		0109FF5430207ABF005B239F /* UNTILWatch Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 0109FF4A30207ABE005B239F /* UNTILWatch Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		03DFF1C7651417DF260DCFEF /* Pods_UNTIL.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 09607095F734BAAEC5271558 /* Pods_UNTIL.framework */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		W1D0000101234567890ABCDE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = W1D0000111234567890ABCDE /* Assets.xcassets */; };
 		1E2CE4040D70403EA4DFD321 /* Inter_18pt-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 035D65106AE541C79E8159EA /* Inter_18pt-Medium.ttf */; };
 		59E55C487E9F470EA306C295 /* Inter_18pt-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 75E52013B3B14CBFBF2FB52C /* Inter_18pt-Regular.ttf */; };
 		6AD197529A2C6E66651170E3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
@@ -80,6 +81,7 @@
 		035D65106AE541C79E8159EA /* Inter_18pt-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter_18pt-Medium.ttf"; path = "../src/assets/fonts/Inter_18pt-Medium.ttf"; sourceTree = "<group>"; };
 		09607095F734BAAEC5271558 /* Pods_UNTIL.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_UNTIL.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07F961A680F5B00A75B9A /* UNTIL : Countdown & Time Left.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "UNTIL : Countdown & Time Left.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		W1D0000111234567890ABCDE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = UNTIL/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = UNTIL/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = UNTIL/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -230,6 +232,7 @@
 				W1D00005A1234567890ABCDEF /* WidgetMMKV.swift */,
 				W1D0000CA1234567890ABCDEF /* Info.plist */,
 				W1D0000DA1234567890ABCDEF /* UNTILWidgets.entitlements */,
+				W1D0000111234567890ABCDE /* Assets.xcassets */,
 			);
 			path = UNTILWidgets;
 			sourceTree = "<group>";
@@ -369,6 +372,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8429E5C62FD29AE3005D2D36 /* GoogleService-Info.plist in Resources */,
+				W1D0000101234567890ABCDE /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

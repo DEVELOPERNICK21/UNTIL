@@ -443,7 +443,10 @@ private func monthLeadingBlanks(for date: Date) -> Int {
     return (weekday - cal.firstWeekday + 7) % 7
 }
 
-// MARK: - Ember glyph (static mood companion for widgets; mirrors src/ui/Ember.tsx bands)
+// MARK: - Ember, the mascot
+// The same art and the same pose rules as the app (src/shared/ui/emberPose.ts). The pictures in
+// Assets.xcassets are written by scripts/ember/build_mascot_assets.py. A widget cannot animate, so
+// Ember shows the pose for this part of the day.
 private enum EmberMood {
     case dawn, open, mid, late, dusk
 
@@ -456,17 +459,8 @@ private enum EmberMood {
         return .dusk
     }
 
-    var hi: Color {
-        switch self {
-        case .dawn: return Color(red: 0xFD/255, green: 0xE6/255, blue: 0x8A/255)
-        case .open: return Color(red: 0xFD/255, green: 0xA4/255, blue: 0xAF/255)
-        case .mid: return Color(red: 0xFD/255, green: 0xBA/255, blue: 0x74/255)
-        case .late: return Color(red: 0xC4/255, green: 0xB5/255, blue: 0xFD/255)
-        case .dusk: return Color(red: 0xA5/255, green: 0xB4/255, blue: 0xFC/255)
-        }
-    }
-
-    var mid: Color {
+    /// The colour of the light around Ember. The flame itself stays orange.
+    var glow: Color {
         switch self {
         case .dawn: return Color(red: 0xF5/255, green: 0x9E/255, blue: 0x0B/255)
         case .open: return Color(red: 0xFB/255, green: 0x71/255, blue: 0x85/255)
@@ -476,14 +470,14 @@ private enum EmberMood {
         }
     }
 
-    var deep: Color {
-        switch self {
-        case .dawn: return Color(red: 0xB4/255, green: 0x53/255, blue: 0x09/255)
-        case .open: return Color(red: 0xE1/255, green: 0x1D/255, blue: 0x48/255)
-        case .mid: return Color(red: 0xC2/255, green: 0x41/255, blue: 0x0C/255)
-        case .late: return Color(red: 0x5B/255, green: 0x21/255, blue: 0xB6/255)
-        case .dusk: return Color(red: 0x31/255, green: 0x2E/255, blue: 0x81/255)
-        }
+    static func imageName(progress: Double) -> String {
+        let p = min(1, max(0, progress))
+        if p >= 0.93 { return "EmberSleepy" }
+        if p < 0.15 { return "EmberWave" }
+        if p < 0.4 { return "EmberHappy" }
+        if p < 0.65 { return "EmberIdle" }
+        if p < 0.85 { return "EmberProud" }
+        return "EmberCalm"
     }
 }
 
@@ -496,33 +490,29 @@ private struct EmberGlyph: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(mood.mid.opacity(0.35))
-                .frame(width: size * 1.15, height: size * 1.15)
-
-            Circle()
                 .fill(
                     RadialGradient(
-                        colors: [.white.opacity(0.95), mood.hi, mood.mid, mood.deep],
-                        center: UnitPoint(x: 0.35, y: 0.28),
-                        startRadius: 0,
-                        endRadius: size * 0.55
+                        colors: [mood.glow.opacity(0.5), mood.glow.opacity(0)],
+                        center: .center,
+                        startRadius: size * 0.2,
+                        endRadius: size * 0.6
                     )
                 )
-                .frame(width: size, height: size)
-
-            HStack(spacing: size * 0.22) {
-                Circle().fill(Color(red: 1, green: 0.97, blue: 0.9)).frame(width: size * 0.14, height: size * 0.16)
-                Circle().fill(Color(red: 1, green: 0.97, blue: 0.9)).frame(width: size * 0.14, height: size * 0.16)
-            }
-            .offset(y: -size * 0.06)
-
-            Capsule()
-                .stroke(Color.white.opacity(0.85), lineWidth: max(1.5, size * 0.05))
-                .frame(width: size * 0.42, height: size * 0.18)
-                .offset(y: size * 0.18)
+            picture
         }
         .frame(width: size * 1.2, height: size * 1.2)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("Ember companion")
+    }
+
+    /// A tinted or clear Home Screen would paint the picture as one flat shape, so ask for full colour.
+    @ViewBuilder private var picture: some View {
+        let image = Image(EmberMood.imageName(progress: progress)).resizable()
+        if #available(iOS 18.0, *) {
+            image.widgetAccentedRenderingMode(.fullColor).scaledToFit()
+        } else {
+            image.scaledToFit()
+        }
     }
 }
 
@@ -1048,7 +1038,7 @@ private struct DayDotsView: View {
                         )
                 }
 
-                EmberGlyph(progress: progress, size: max(28, ringRadius * 0.78))
+                EmberGlyph(progress: progress, size: max(32, ringRadius * 1.0))
                     .position(x: center, y: center)
             }
         }
@@ -1269,7 +1259,7 @@ private struct DayRingView: View {
                 )
             }
 
-            EmberGlyph(progress: progress, size: max(36, size * 0.32))
+            EmberGlyph(progress: progress, size: max(36, size * 0.42))
         }
         .frame(width: size, height: size)
     }

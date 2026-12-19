@@ -527,7 +527,31 @@ section h2,
   cursor: pointer;
   border-radius: 999px;
   line-height: 0;
+  position: relative;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+}
+
+.ember-companion-glow {
+  position: absolute;
+  inset: -18%;
+  border-radius: 999px;
+}
+
+/* Ember floats a little, as in the app. */
+.ember-companion-art {
+  position: relative;
+  display: block;
+  animation: ember-float 3.6s ease-in-out infinite;
+}
+
+@keyframes ember-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.03);
+  }
 }
 
 .ember-companion-btn:focus-visible {
@@ -540,7 +564,8 @@ section h2,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ember-companion--bounce .ember-companion-btn {
+  .ember-companion--bounce .ember-companion-btn,
+  .ember-companion-art {
     animation: none;
   }
 }
@@ -574,6 +599,14 @@ section h2,
   line-height: 1.35;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   text-align: center;
+}
+
+/* Parked in the bottom right corner (phones), a centred bubble would run off the screen. */
+.ember-companion--parked .ember-companion-whisper {
+  left: auto;
+  right: 0;
+  width: max-content;
+  transform: none;
 }
 
 .landing-platform-btn {

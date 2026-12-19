@@ -5,41 +5,19 @@ import { LANDING_COPY } from '@/domain';
 
 type Mood = 'dawn' | 'open' | 'mid' | 'late' | 'dusk';
 
-const MOOD_COLOR: Record<
-  Mood,
-  { hi: string; mid: string; deep: string; glow: string }
-> = {
-  dawn: {
-    hi: '#FDE68A',
-    mid: '#F59E0B',
-    deep: '#B45309',
-    glow: 'rgba(253, 230, 138, 0.45)',
-  },
-  open: {
-    hi: '#FDA4AF',
-    mid: '#FB7185',
-    deep: '#E11D48',
-    glow: 'rgba(251, 113, 133, 0.4)',
-  },
-  mid: {
-    hi: '#FDBA74',
-    mid: '#E87C20',
-    deep: '#C2410C',
-    glow: 'rgba(232, 124, 32, 0.42)',
-  },
-  late: {
-    hi: '#C4B5FD',
-    mid: '#8B5CF6',
-    deep: '#5B21B6',
-    glow: 'rgba(139, 92, 246, 0.4)',
-  },
-  dusk: {
-    hi: '#A5B4FC',
-    mid: '#6366F1',
-    deep: '#312E81',
-    glow: 'rgba(99, 102, 241, 0.4)',
-  },
+/** The picture and the light around it for each part of the day, as in the app. */
+const MOOD_LOOK: Record<Mood, { pose: string; glow: string }> = {
+  dawn: { pose: 'wave', glow: 'rgba(253, 230, 138, 0.45)' },
+  open: { pose: 'happy', glow: 'rgba(251, 113, 133, 0.4)' },
+  mid: { pose: 'idle', glow: 'rgba(232, 124, 32, 0.42)' },
+  late: { pose: 'proud', glow: 'rgba(139, 92, 246, 0.4)' },
+  dusk: { pose: 'calm', glow: 'rgba(99, 102, 241, 0.4)' },
 };
+
+/** Shown for a moment when someone taps Ember. */
+const TAP_POSE = 'cheer';
+
+const poseSrc = (pose: string) => `/images/ember/ember-${pose}.webp`;
 
 function moodFromHour(h: number): Mood {
   if (h >= 5 && h < 8) return 'dawn';
@@ -49,7 +27,7 @@ function moodFromHour(h: number): Mood {
   return 'dusk';
 }
 
-const SIZE = 56;
+const SIZE = 64;
 const LERP = 0.12;
 const OFFSET = { x: 28, y: 28 };
 const WHISPER_MS = 5000;
@@ -63,7 +41,7 @@ export function EmberCompanion() {
   const [reduceMotion, setReduceMotion] = useState(false);
   const [coarsePointer, setCoarsePointer] = useState(false);
   const mood = useMemo(() => moodFromHour(new Date().getHours()), []);
-  const colors = MOOD_COLOR[mood];
+  const look = MOOD_LOOK[mood];
 
   const rootRef = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 0, y: 0 });
@@ -75,6 +53,10 @@ export function EmberCompanion() {
   const whisperIndex = useRef(0);
 
   const parkOnly = reduceMotion || coarsePointer;
+
+  useEffect(() => {
+    new window.Image().src = poseSrc(TAP_POSE);
+  }, []);
 
   const clearWhisperTimer = useCallback(() => {
     if (whisperTimer.current) clearTimeout(whisperTimer.current);
@@ -247,42 +229,21 @@ export function EmberCompanion() {
         disabled={!active}
         tabIndex={active ? 0 : -1}
       >
-        <svg
+        <span
+          className="ember-companion-glow"
+          style={{ background: `radial-gradient(circle, ${look.glow} 0%, transparent 70%)` }}
+          aria-hidden
+        />
+        {/* A small local file that changes on tap, so next/image adds nothing here. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className="ember-companion-art"
+          src={poseSrc(bounce ? TAP_POSE : look.pose)}
           width={SIZE}
           height={SIZE}
-          viewBox={`0 0 ${SIZE} ${SIZE}`}
-          aria-hidden
-        >
-          <defs>
-            <radialGradient id="ember-web-fill" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stopColor={colors.hi} />
-              <stop offset="55%" stopColor={colors.mid} />
-              <stop offset="100%" stopColor={colors.deep} />
-            </radialGradient>
-          </defs>
-          <circle
-            cx={SIZE / 2}
-            cy={SIZE / 2}
-            r={SIZE / 2 - 2}
-            fill={colors.glow}
-            opacity={0.55}
-          />
-          <circle
-            cx={SIZE / 2}
-            cy={SIZE / 2}
-            r={SIZE / 2 - 6}
-            fill="url(#ember-web-fill)"
-          />
-          <circle cx={SIZE * 0.36} cy={SIZE * 0.4} r={3.2} fill="#1a1020" />
-          <circle cx={SIZE * 0.64} cy={SIZE * 0.4} r={3.2} fill="#1a1020" />
-          <path
-            d={`M ${SIZE * 0.38} ${SIZE * 0.58} Q ${SIZE * 0.5} ${SIZE * 0.7} ${SIZE * 0.62} ${SIZE * 0.58}`}
-            fill="none"
-            stroke="#1a1020"
-            strokeWidth={2.2}
-            strokeLinecap="round"
-          />
-        </svg>
+          alt=""
+          draggable={false}
+        />
       </button>
     </div>
   );
