@@ -43,3 +43,15 @@ The glow behind Ember and the ring around it change colour with the hour (amber,
 ## The old dial
 
 The previous Ember, a purple gem in a brass eye with rune rings, is still in the code as `EmberDial` (`src/shared/ui/Ember.tsx`). Nothing uses it. To go back, change one line in `src/shared/ui/index.ts` to export it as `Ember`.
+
+## Where Ember appears outside the app
+
+The same script writes a copy of the poses for the places that cannot read the app's files. Run it with `--surfaces` to rewrite only these.
+
+| Surface | Pictures | Code that chooses the pose |
+|---------|----------|----------------------------|
+| iOS Home Screen widgets | `ios/UNTILWidgets/Assets.xcassets` | `EmberMood.imageName` in `UNTILWidgets.swift` |
+| Android widgets | `android/app/src/main/res/drawable-nodpi` | `emberPoseRes` in `UNTILWidgetWorker.kt` |
+| Website companion | `website/public/images/ember` | `MOOD_LOOK` in `website/src/components/EmberCompanion.tsx` |
+
+Widgets cannot animate, so they show the pose for this part of the day. `__tests__/widgetMascot.test.ts` fails if a widget's pose rules drift from `src/shared/ui/emberPose.ts`. The Apple Watch and the Live Activity do not draw Ember.

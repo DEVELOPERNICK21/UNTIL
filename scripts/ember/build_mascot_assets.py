@@ -2,12 +2,18 @@
 """
 Cuts the Ember mascot out of its black backgrounds and writes the poses the app uses.
 
-  python3 scripts/ember/build_mascot_assets.py
+  python3 scripts/ember/build_mascot_assets.py              everything
+  python3 scripts/ember/build_mascot_assets.py --surfaces   only the widget and website copies
 
 Reads   docs/brand/ember-mascot/hero.webp              the master pose (1254 x 1254, on black)
         docs/brand/ember-mascot/expressions-3x3.webp   nine expressions in a 3 x 3 sheet
 Writes  src/assets/ember/ember-<pose>.webp             384 x 384, transparent, all poses aligned
         docs/brand/ember-mascot/preview.png            the poses on dark and light, to check the cut-out
+
+Then copies the poses to the places that cannot read the app's own files:
+        ios/UNTILWidgets/Assets.xcassets/Ember<Pose>.imageset    iOS Home Screen widgets
+        android/app/src/main/res/drawable-nodpi/ember_<pose>.webp  Android widgets
+        website/public/images/ember/ember-<pose>.webp              the website's companion
 
 Only Pillow is needed. How the cut-out works: the art is a glowing character on pure black, so the
 background is the black region that touches the border (a flood fill). Everything else, including
@@ -19,6 +25,7 @@ All poses share one canvas and are aligned on the bottom of the bowl, so switchi
 Ember jump.
 """
 
+import json
 import os
 import sys
 
@@ -125,7 +132,54 @@ def place(img, scale):
     return canvas
 
 
+# What each surface needs. A widget shows the pose for the time of day, so it needs no tap faces.
+# The pose rules are in src/shared/ui/emberPose.ts; __tests__/widgetMascot.test.ts keeps them equal.
+RESTING_POSES = ['wave', 'happy', 'idle', 'proud', 'calm', 'sleepy']
+IOS_CATALOG = os.path.join(ROOT, 'ios', 'UNTILWidgets', 'Assets.xcassets')
+ANDROID_RES = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'res', 'drawable-nodpi')
+WEB_OUT = os.path.join(ROOT, 'website', 'public', 'images', 'ember')
+IOS_PX = 300  # the biggest a widget draws Ember is about 100 pt, so 300 px at 3x
+ANDROID_PX = 288
+WEB_PX = 192
+WEB_POSES = ['wave', 'happy', 'idle', 'proud', 'calm', 'cheer']
+
+
+def app_pose(name, px):
+    return Image.open(os.path.join(OUT, 'ember-%s.webp' % name)).convert('RGBA').resize((px, px), Image.LANCZOS)
+
+
+def write_json(path, data):
+    with open(path, 'w') as f:
+        json.dump(data, f, indent=2)
+        f.write('\n')
+
+
+def export_surfaces():
+    info = {'author': 'xcode', 'version': 1}
+    os.makedirs(IOS_CATALOG, exist_ok=True)
+    write_json(os.path.join(IOS_CATALOG, 'Contents.json'), {'info': info})
+    os.makedirs(ANDROID_RES, exist_ok=True)
+    os.makedirs(WEB_OUT, exist_ok=True)
+    for name in RESTING_POSES:
+        asset = 'Ember' + name.capitalize()
+        folder = os.path.join(IOS_CATALOG, asset + '.imageset')
+        os.makedirs(folder, exist_ok=True)
+        app_pose(name, IOS_PX).save(os.path.join(folder, 'ember_%s@3x.png' % name), optimize=True)
+        write_json(os.path.join(folder, 'Contents.json'), {
+            'images': [{'filename': 'ember_%s@3x.png' % name, 'idiom': 'universal', 'scale': '3x'}],
+            'info': info,
+        })
+        app_pose(name, ANDROID_PX).save(
+            os.path.join(ANDROID_RES, 'ember_%s.webp' % name), lossless=True, quality=100, method=6)
+    for name in WEB_POSES:
+        app_pose(name, WEB_PX).save(os.path.join(WEB_OUT, 'ember-%s.webp' % name), quality=90, method=6)
+    print('  iOS widgets, Android widgets and website copies')
+
+
 def main():
+    if '--surfaces' in sys.argv[1:]:
+        export_surfaces()
+        return
     os.makedirs(OUT, exist_ok=True)
     hero = tight(cut(Image.open(os.path.join(SRC, 'hero.webp'))))
     sheet = Image.open(os.path.join(SRC, 'expressions-3x3.webp')).convert('RGB')
@@ -160,6 +214,7 @@ def main():
     sheet_img = sheet_img.crop((0, 0, CANVAS * len(names) // 2, CANVAS))
     sheet_img.save(os.path.join(SRC, 'preview.png'))
     print('  preview.png')
+    export_surfaces()
 
 
 if __name__ == '__main__':
