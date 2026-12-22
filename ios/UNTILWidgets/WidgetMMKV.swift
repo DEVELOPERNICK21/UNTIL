@@ -14,6 +14,7 @@ enum WidgetCacheReader {
     static let dailyTasksWidgetKey = "daily.tasks.widget"
     static let hourCalculationWidgetKey = "hour.calculation.widget"
     static let pauseGlanceKey = "pause.glance"
+    static let seasonWindowsKey = "season.windows"
     static let premiumKey = "premium.isActive"
 
     static var isPremium: Bool {
@@ -45,6 +46,12 @@ enum WidgetCacheReader {
     static func loadPauseGlanceJSON() -> String? {
         guard let defaults = UserDefaults(suiteName: appGroupID) else { return nil }
         return defaults.string(forKey: pauseGlanceKey)
+    }
+
+    /// Holiday dates set remotely, written by the app's WidgetBridge.setSeasonWindows. Nil means built in.
+    static func loadSeasonWindowsJSON() -> String? {
+        guard let defaults = UserDefaults(suiteName: appGroupID) else { return nil }
+        return defaults.string(forKey: seasonWindowsKey)
     }
 
     static func loadHourCalculationJSON() -> String? {

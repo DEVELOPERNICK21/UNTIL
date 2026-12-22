@@ -193,6 +193,18 @@ Single Source of Truth for each concern:
 
 ---
 
+## ADR-16: Remote Switches Are Cached, Defaulted and Never Trusted
+
+**Status:** Accepted (2026-12-22)
+
+**Context:** Dates, messages and two flags needed to change without a store release, and the widgets draw holiday dates natively.
+
+**Decision:** Firebase Remote Config, read through `shared/remoteSwitches`. Every switch has an in-app default equal to the shipped behaviour; an unreadable value is ignored. Downloads apply on the next open, never under the user. Banner links are limited to our screens, our site and the two stores.
+
+**Consequences:** The app behaves as shipped offline or with an empty console. A switch reaches a phone on its second visit, and widgets only after the app has been opened.
+
+---
+
 ## Adding New ADRs
 
 When making a significant architectural decision:

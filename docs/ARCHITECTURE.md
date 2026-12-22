@@ -96,6 +96,7 @@ A feature never uses one of a higher tier. Adding an edge is an architectural de
 - **Access and premium rules:** `features/premium/domain/accessControl.ts`. Pricing and trial constants: `config/monetization.ts`, `config/accessConstants.ts`.
 - **Progress colours:** `shared/theme/progressColor.ts` (`getProgressColor`). UI consumes it; no colour logic in components.
 - **Types / DTOs:** `shared/types/index.ts`.
+- **Remote switches:** `shared/remoteSwitches` — names, in-app defaults and parsing of everything Firebase Remote Config can change. Read them with `useRemoteSwitches()`; see [RELEASING_WITHOUT_STORE.md](./RELEASING_WITHOUT_STORE.md).
 - **Storage keys:** `shared/persistence/schema.ts`, shared with the native widgets. A key is used by exactly one module (`__tests__/storageKeyOwnership.test.ts`).
 - **Dependency wiring:** `app/di/`, one file per feature plus `repositories` and `wiring`.
 
@@ -114,6 +115,8 @@ A feature never uses one of a higher tier. Adding an edge is an architectural de
 **Write** — `SettingsScreen` → `useUpdateUserProfile()` → `UpdateUserProfileUseCase` → `TimeRepository.setUserProfile()` → MMKV, then subscribers re-run. When signed in the use case also pushes the profile through its `IProfileCloudSync` port; the hook then calls `widgetSync.syncWidgetCache()`.
 
 **Widget sync** — `app/di/wiring.ts` calls `configureWidgetSync(...)` once, which registers the implementation behind `shared/platform/widgetSync`. Hooks and screens call `widgetSync.*`; `WidgetSync` calls `SyncWidgetUseCase`, writes MMKV and calls the native bridge.
+
+**Remote switches** — `app/AppProviders` asks `refreshRemoteSwitches()` on launch and on return to the app. The last values are kept in MMKV, so the first frame and offline use are right. Holiday dates are also handed to the widgets (`shared/platform/widgetSeason`).
 
 **Cross-feature wiring** — `app/di` builds every repository and use case, in dependency order, and hands narrow functions to modules that must not import it (`configureWidgetSync`, `configureRetentionNotifications`).
 
@@ -152,6 +155,7 @@ A feature never uses one of a higher tier. Adding an edge is an architectural de
 | New time metric | `shared/time/*.ts`, surfaced via `features/time` |
 | New use case | `features/<f>/domain/useCases/`, built in `app/di/<f>.ts`, used in a hook in `features/<f>/hooks/` |
 | New screen | `features/<f>/ui/`, registered in `app/navigation/`, params in `shared/navigation/types.ts` |
+| New remote switch | `shared/remoteSwitches/switches.ts`, then the table in `RELEASING_WITHOUT_STORE.md` |
 | New storage key | `shared/persistence/schema.ts`, used by exactly one module |
 | New reusable component | `shared/ui/` (generic) or `features/<f>/ui/` (feature-specific) |
 | New feature | New folder under `features/`, a row in the dependency table, a section in `app/di/` |

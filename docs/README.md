@@ -31,6 +31,8 @@ Index of project documentation for developers and AI agents.
 | [WIDGETS.md](./WIDGETS.md) | Widget implementation (iOS/Android) |
 | [DynamicIslandLiveActivity.md](./DynamicIslandLiveActivity.md) | Live Activity / Dynamic Island setup |
 | [ANDROID_RELEASE_BUILD.md](./ANDROID_RELEASE_BUILD.md) | Android release build and signing |
+| [RELEASING_WITHOUT_STORE.md](./RELEASING_WITHOUT_STORE.md) | What changes by remote switch, over-the-air update or store release; publish and roll back |
+| [OTA_OPTIONS.md](./OTA_OPTIONS.md) | Hot Updater vs Expo EAS Update (decision pending) |
 | [MONETIZATION_STRATEGY.md](./MONETIZATION_STRATEGY.md) | Pricing, plans, paywall psychology, ethical rules |
 | [PLAY_BILLING.md](./PLAY_BILLING.md) | Play product IDs (purchases via RevenueCat) |
 | [PLAY_STORE_ASSETS.md](./PLAY_STORE_ASSETS.md) | Play Store listing assets |

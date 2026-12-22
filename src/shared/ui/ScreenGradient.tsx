@@ -10,7 +10,8 @@ import Svg, {
 } from 'react-native-svg';
 import { useTheme } from '../theme';
 import { SeasonFall } from './SeasonFall';
-import { SEASON_LOOKS, seasonFor } from './season';
+import { SEASON_LOOKS } from './season';
+import { useSeasonToday } from './SeasonContext';
 
 interface ScreenGradientProps {
   children: React.ReactNode;
@@ -27,7 +28,8 @@ export function ScreenGradient({ children, style, festive, paused }: ScreenGradi
   const theme = useTheme();
   const bg = theme.background;
   const isLight = theme.statusBarStyle === 'dark-content';
-  const season = festive ? seasonFor(new Date()) : null;
+  const today = useSeasonToday();
+  const season = festive ? today : null;
   const glow = season ? SEASON_LOOKS[season].glow : theme.percent;
 
   return (

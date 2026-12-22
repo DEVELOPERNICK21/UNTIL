@@ -481,17 +481,47 @@ private enum EmberMood {
     }
 }
 
+/// A holiday look's dates as the app sends them (src/shared/ui/seasonWindows.ts):
+/// MMDD numbers for every year, YYYYMMDD numbers for those dates only.
+private struct SeasonWindow: Decodable {
+    let look: String
+    let from: Int
+    let to: Int
+}
+
 // Holiday looks, on the same dates as the app (src/shared/ui/season.ts).
 private enum EmberSeason {
     case christmas, newYear
 
     static func from(_ date: Date) -> EmberSeason? {
-        let parts = Calendar(identifier: .gregorian).dateComponents([.month, .day], from: date)
+        let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
         let month = parts.month ?? 0
         let day = parts.day ?? 0
+        if let windows = remoteWindows() {
+            return remote(windows, monthDay: month * 100 + day, year: parts.year ?? 0)
+        }
         if month == 12 && day >= 15 && day <= 25 { return .christmas }
         if (month == 12 && day >= 26) || (month == 1 && day <= 10) { return .newYear }
         return nil
+    }
+
+    private static func remoteWindows() -> [SeasonWindow]? {
+        guard let data = WidgetCacheReader.loadSeasonWindowsJSON()?.data(using: .utf8) else { return nil }
+        return try? JSONDecoder().decode([SeasonWindow].self, from: data)
+    }
+
+    /// The first window that holds the day wins; an empty list means no holiday look.
+    private static func remote(_ windows: [SeasonWindow], monthDay: Int, year: Int) -> EmberSeason? {
+        let match = windows.first { window in
+            let day = window.from > 1231 ? year * 10000 + monthDay : monthDay
+            if window.from <= window.to { return day >= window.from && day <= window.to }
+            return day >= window.from || day <= window.to
+        }
+        switch match?.look {
+        case "christmas": return .christmas
+        case "newyear": return .newYear
+        default: return nil
+        }
     }
 
     var hat: String { self == .christmas ? "EmberHatChristmas" : "EmberHatNewyear" }

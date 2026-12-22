@@ -15,6 +15,7 @@ private let countdownsKey = "countdowns"
 private let dailyTasksWidgetKey = "daily.tasks.widget"
 private let hourCalculationWidgetKey = "hour.calculation.widget"
 private let pauseGlanceKey = "pause.glance"
+private let seasonWindowsKey = "season.windows"
 
 private let premiumKey = "premium.isActive"
 private let kindDay = "UNTILDayWidget"
@@ -83,6 +84,18 @@ class WidgetBridge: NSObject {
     defaults.set(json, forKey: pauseGlanceKey)
     defaults.synchronize()
     WidgetCenter.shared.reloadTimelines(ofKind: kindPause)
+  }
+
+  /// Holiday dates set remotely (MMDD or YYYYMMDD numbers). Empty puts the widgets back on their own.
+  @objc func setSeasonWindows(_ json: String) {
+    guard let defaults = UserDefaults(suiteName: appGroupID) else { return }
+    if json.isEmpty {
+      defaults.removeObject(forKey: seasonWindowsKey)
+    } else {
+      defaults.set(json, forKey: seasonWindowsKey)
+    }
+    defaults.synchronize()
+    WidgetCenter.shared.reloadAllTimelines()
   }
 
   @objc func setHourCalculationState(_ json: String) {

@@ -78,7 +78,6 @@ const LEGACY_OVERSIZE: Record<string, number> = {
   'features/widgets/ui/WidgetScreen.tsx': 385,
   'shared/analytics/analytics.ts': 373,
   'features/badges/ui/BadgeMedal.tsx': 333,
-  'app/App.tsx': 307,
   'shared/types/index.ts': 302,
 };
 

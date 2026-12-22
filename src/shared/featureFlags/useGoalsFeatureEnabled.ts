@@ -1,10 +1,10 @@
 /**
  * useGoalsFeatureEnabled — whether the Goals feature (FAB + entry) is enabled.
- * Reads from config/features; can be extended to gate by premium (e.g. useObserveSubscription().isPremium).
+ * The `goals_enabled` remote switch; its default comes from config/features.
  */
 
-import { GOALS_FEATURE_ENABLED } from '../../config/features';
+import { useRemoteSwitches } from '../remoteSwitches/useRemoteSwitches';
 
 export function useGoalsFeatureEnabled(): boolean {
-  return GOALS_FEATURE_ENABLED;
+  return useRemoteSwitches().goalsEnabled;
 }

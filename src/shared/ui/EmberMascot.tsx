@@ -22,7 +22,8 @@ import {
   type EmberPose,
 } from './emberPose';
 import { subscribeEmberReactions } from './emberReactions';
-import { SEASON_LOOKS, seasonFor } from './season';
+import { SEASON_LOOKS } from './season';
+import { useSeasonToday } from './SeasonContext';
 import { emberAccessibility, emberVitals, timeLeftLabel } from './emberTime';
 import { useEmberMotion } from './useEmberMotion';
 import { useReduceMotion } from './useReduceMotion';
@@ -82,7 +83,7 @@ export function EmberMascot({
   const [override, setOverride] = useState<EmberPose | null>(null);
   const [bubble, setBubble] = useState<string | null>(null);
   const pose = override ?? restingPose(mood, sleepy);
-  const season = seasonFor(new Date());
+  const season = useSeasonToday();
 
   const poseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);

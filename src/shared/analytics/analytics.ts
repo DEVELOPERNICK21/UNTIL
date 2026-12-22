@@ -24,7 +24,7 @@ export type AnalyticsPaywallSource =
   | 'unknown';
 
 export type AnalyticsEventName =
-  | import('./paywallEvents').PaywallEventName
+  | import('./paywallEvents').PaywallEventName | import('./homeBannerEvents').HomeBannerEventName
   | 'app_open'
   | 'manage_subscription_opened'
   | 'onboarding_step_view'
