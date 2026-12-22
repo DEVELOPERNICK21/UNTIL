@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { LANDING_COPY } from '@/domain';
 
 type Mood = 'dawn' | 'open' | 'mid' | 'late' | 'dusk';
@@ -40,7 +40,12 @@ export function EmberCompanion() {
   const [bounce, setBounce] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [coarsePointer, setCoarsePointer] = useState(false);
-  const mood = useMemo(() => moodFromHour(new Date().getHours()), []);
+  // The page is built ahead of time, so the visitor's hour is only known once it runs in their
+  // browser. Reading it during the first render would keep the picture from the build hour.
+  const [mood, setMood] = useState<Mood>('mid');
+  useEffect(() => {
+    setMood(moodFromHour(new Date().getHours()));
+  }, []);
   const look = MOOD_LOOK[mood];
 
   const rootRef = useRef<HTMLDivElement>(null);
