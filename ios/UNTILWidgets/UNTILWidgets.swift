@@ -481,24 +481,65 @@ private enum EmberMood {
     }
 }
 
+// Holiday looks, on the same dates as the app (src/shared/ui/season.ts).
+private enum EmberSeason {
+    case christmas, newYear
+
+    static func from(_ date: Date) -> EmberSeason? {
+        let parts = Calendar(identifier: .gregorian).dateComponents([.month, .day], from: date)
+        let month = parts.month ?? 0
+        let day = parts.day ?? 0
+        if month == 12 && day >= 15 && day <= 25 { return .christmas }
+        if (month == 12 && day >= 26) || (month == 1 && day <= 10) { return .newYear }
+        return nil
+    }
+
+    var hat: String { self == .christmas ? "EmberHatChristmas" : "EmberHatNewyear" }
+
+    var glow: Color {
+        switch self {
+        case .christmas: return Color(red: 0x4F/255, green: 0xA3/255, blue: 0xD9/255)
+        case .newYear: return Color(red: 0x9A/255, green: 0x6B/255, blue: 0xE8/255)
+        }
+    }
+}
+
+/// The date of the timeline entry being drawn. Widgets are drawn ahead of time, so "now" would be wrong.
+private struct EmberDateKey: EnvironmentKey {
+    static let defaultValue: Date? = nil
+}
+
+private extension EnvironmentValues {
+    var emberDate: Date? {
+        get { self[EmberDateKey.self] }
+        set { self[EmberDateKey.self] = newValue }
+    }
+}
+
 private struct EmberGlyph: View {
     var progress: Double = 0.35
     var size: CGFloat = 40
 
-    private var mood: EmberMood { EmberMood.from(progress: progress) }
+    @Environment(\.emberDate) private var entryDate
+
+    private var season: EmberSeason? { EmberSeason.from(entryDate ?? Date()) }
+    private var glow: Color { season?.glow ?? EmberMood.from(progress: progress).glow }
 
     var body: some View {
         ZStack {
             Circle()
                 .fill(
                     RadialGradient(
-                        colors: [mood.glow.opacity(0.5), mood.glow.opacity(0)],
+                        colors: [glow.opacity(0.5), glow.opacity(0)],
                         center: .center,
                         startRadius: size * 0.2,
                         endRadius: size * 0.6
                     )
                 )
-            picture
+            picture(EmberMood.imageName(progress: progress))
+            if let season {
+                picture(season.hat)
+            }
         }
         .frame(width: size * 1.2, height: size * 1.2)
         .accessibilityElement(children: .ignore)
@@ -506,8 +547,8 @@ private struct EmberGlyph: View {
     }
 
     /// A tinted or clear Home Screen would paint the picture as one flat shape, so ask for full colour.
-    @ViewBuilder private var picture: some View {
-        let image = Image(EmberMood.imageName(progress: progress)).resizable()
+    @ViewBuilder private func picture(_ name: String) -> some View {
+        let image = Image(name).resizable()
         if #available(iOS 18.0, *) {
             image.widgetAccentedRenderingMode(.fullColor).scaledToFit()
         } else {
@@ -965,6 +1006,7 @@ struct DailyTasksWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: DailyTasksWidgetProvider()) { entry in
             DailyTasksWidgetView(entry: entry)
+                .environment(\.emberDate, entry.date)
                 .widgetURL(widgetOpenURL("DailyTasks"))
         }
         .configurationDisplayName("Daily tasks")
@@ -1950,6 +1992,7 @@ struct CounterWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: CounterWidgetProvider()) { entry in
             CounterWidgetView(entry: entry)
+                .environment(\.emberDate, entry.date)
                 .widgetURL(widgetOpenURL("CustomCounters"))
         }
         .configurationDisplayName("Counter")
@@ -2074,6 +2117,7 @@ struct CountdownWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: CountdownWidgetProvider()) { entry in
             CountdownWidgetView(entry: entry)
+                .environment(\.emberDate, entry.date)
                 .widgetURL(widgetOpenURL("Countdowns"))
         }
         .configurationDisplayName("Countdown")
@@ -2173,6 +2217,7 @@ struct DeadlinesWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: DeadlinesWidgetProvider()) { entry in
             DeadlinesWidgetView(entry: entry)
+                .environment(\.emberDate, entry.date)
                 .widgetURL(widgetOpenURL(WidgetCacheReader.isPremium ? "Countdowns" : "Premium"))
         }
         .configurationDisplayName("Next deadlines")
@@ -2333,6 +2378,7 @@ struct HourCalculationWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: HourCalculationWidgetProvider()) { entry in
             HourCalculationWidgetView(entry: entry)
+                .environment(\.emberDate, entry.date)
                 .widgetURL(widgetOpenURL("HourCalculation"))
         }
         .configurationDisplayName("Hour calculation")
@@ -2348,6 +2394,7 @@ struct DayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: DayWidgetProvider()) { entry in
             DayWidgetView(entry: entry)
+                .environment(\.emberDate, entry.date)
                 .widgetURL(widgetOpenURL("DayDetail"))
         }
         .configurationDisplayName("Until Day")
@@ -2362,6 +2409,7 @@ struct MonthWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: MonthYearWidgetProvider()) { entry in
             MonthWidgetView(entry: entry)
+                .environment(\.emberDate, entry.date)
                 .widgetURL(widgetOpenURL("MonthDetail"))
         }
         .configurationDisplayName("Until Month")
@@ -2376,6 +2424,7 @@ struct YearWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: MonthYearWidgetProvider()) { entry in
             YearWidgetView(entry: entry)
+                .environment(\.emberDate, entry.date)
                 .widgetURL(widgetOpenURL("YearDetail"))
         }
         .configurationDisplayName("Until Year")
@@ -2390,6 +2439,7 @@ struct LifeWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: MonthYearWidgetProvider()) { entry in
             LifeWidgetView(entry: entry)
+                .environment(\.emberDate, entry.date)
                 .widgetURL(widgetOpenURL("Life"))
         }
         .configurationDisplayName("Until Life")

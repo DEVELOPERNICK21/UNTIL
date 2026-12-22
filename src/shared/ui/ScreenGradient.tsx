@@ -9,19 +9,26 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 import { useTheme } from '../theme';
+import { SeasonFall } from './SeasonFall';
+import { SEASON_LOOKS, seasonFor } from './season';
 
 interface ScreenGradientProps {
   children: React.ReactNode;
   style?: object;
+  /** Wear the holiday look on its dates: a tinted glow, with snow or confetti over the screen. */
+  festive?: boolean;
+  /** Holds the snow or confetti still, e.g. while another screen covers this one. */
+  paused?: boolean;
 }
 
 /** Atmospheric dark field with a warm percent-tint glow (not flat black). */
-export function ScreenGradient({ children, style }: ScreenGradientProps) {
+export function ScreenGradient({ children, style, festive, paused }: ScreenGradientProps) {
   const { width, height } = useWindowDimensions();
   const theme = useTheme();
   const bg = theme.background;
   const isLight = theme.statusBarStyle === 'dark-content';
-  const glow = theme.percent;
+  const season = festive ? seasonFor(new Date()) : null;
+  const glow = season ? SEASON_LOOKS[season].glow : theme.percent;
 
   return (
     <View style={[StyleSheet.absoluteFill, style]}>
@@ -119,6 +126,7 @@ export function ScreenGradient({ children, style }: ScreenGradientProps) {
         )}
       </Svg>
       {children}
+      {season ? <SeasonFall season={season} light={isLight} paused={paused} /> : null}
     </View>
   );
 }

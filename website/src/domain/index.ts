@@ -5,6 +5,8 @@
 
 export { APP_NAME, SITE_CONFIG, ROUTES } from './config';
 export { LANDING_COPY } from './copy';
+export { SEASON_GLOW, seasonFor } from './season';
+export type { Season } from './season';
 export {
   detectPlatform,
   downloadPath,
