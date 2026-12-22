@@ -1,14 +1,18 @@
 # UNTIL: build and upload from Codemagic. Guide: docs/RELEASE_FROM_PHONE.md
 #
-# A normal push or merge builds nothing. A build starts only when:
-#   - a tag starting with android- or ios- is created (needs the webhook), or
-#   - someone presses "Start new build" on codemagic.io.
+# A normal push or merge builds nothing. A build starts only when a tag is created (needs the
+# webhook) or someone presses "Start new build" on codemagic.io.
 #
-# Nothing here reaches the public. Android goes to Google Play internal testing and iOS goes
-# to TestFlight. Moving a build to real users is always done by hand in the store console.
+#   android-*        UNTIL Android              Google Play internal testing
+#   ios-*            UNTIL iOS                  TestFlight
+#   prod-android-*   UNTIL Android PRODUCTION   everyone on Google Play, after Google's review
+#   prod-ios-*       UNTIL iOS PRODUCTION       Apple review, then live on the App Store
+#
+# The two PRODUCTION workflows reuse the build steps above them and change only the name, the
+# tag and where the build goes.
 
 workflows:
-  android-workflow:
+  android-workflow: &android
     name: UNTIL Android
     instance_type: mac_mini_m2
     max_build_duration: 60
@@ -74,7 +78,7 @@ workflows:
       - android/app/build/outputs/mapping/release/mapping.txt
 
     publishing:
-      email:
+      email: &email
         recipients:
           - developernick1@gmail.com
         notify:
@@ -82,11 +86,11 @@ workflows:
           failure: true
       google_play:
         credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
-        # internal = internal testers only. Do not change this to production.
+        # internal = internal testers only. Production has its own workflow below.
         track: internal
         submit_as_draft: false
 
-  ios-workflow:
+  ios-workflow: &ios
     name: UNTIL iOS
     instance_type: mac_mini_m2
     max_build_duration: 90
@@ -179,15 +183,45 @@ workflows:
       - /tmp/xcodebuild_logs/*.log
 
     publishing:
-      email:
-        recipients:
-          - developernick1@gmail.com
-        notify:
-          success: true
-          failure: true
+      email: *email
       app_store_connect:
         auth: integration
         # Upload only. Internal TestFlight testers get it with no Apple review. Nothing is
         # sent to beta review or to the App Store.
         submit_to_testflight: false
         submit_to_app_store: false
+
+  android-production-workflow:
+    <<: *android
+    name: UNTIL Android PRODUCTION
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'prod-android-*'
+          include: true
+    publishing:
+      email: *email
+      google_play:
+        credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
+        # Every user gets this build once Google's review passes.
+        track: production
+        submit_as_draft: false
+
+  ios-production-workflow:
+    <<: *ios
+    name: UNTIL iOS PRODUCTION
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'prod-ios-*'
+          include: true
+    publishing:
+      email: *email
+      app_store_connect:
+        auth: integration
+        # Sends the build to App Store review. It goes live by itself when Apple approves it.
+        submit_to_testflight: false
+        submit_to_app_store: true
+        release_type: AFTER_APPROVAL

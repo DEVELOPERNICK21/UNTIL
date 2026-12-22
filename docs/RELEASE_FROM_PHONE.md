@@ -6,12 +6,15 @@ Facts about other companies' tools were checked on 22 December 2026. Buttons and
 
 - A push or a merge **builds nothing**.
 - A build starts when you make a release tag on GitHub, or press **Start new build** on codemagic.io.
-- Nothing reaches the public by itself. Android stops at Play **internal testing**. iOS stops at **TestFlight**.
+- Normal builds stop before the public: Android at Play **internal testing**, iOS at **TestFlight**.
+- You can also send a build **straight to production**, with a different tag.
 
 | Tag starts with | Builds | Goes to |
 |---|---|---|
 | `android-` | Android phone app | Google Play, internal testing |
 | `ios-` | iPhone app, widgets and Watch app | TestFlight |
+| `prod-android-` | Android phone app | **Everyone** on Google Play |
+| `prod-ios-` | iPhone app, widgets and Watch app | **App Store** (after Apple review) |
 
 The Wear OS app is not built here. Release it by hand as before.
 
@@ -70,9 +73,32 @@ A tag name can be used only once. For a second try the same day, add `-2`.
 
 codemagic.io → UNTIL → **Start new build** → pick the branch and the workflow.
 
+### Straight to production
+
+This skips testing. Make the release tag the same way, with a name such as `prod-android-2026-12-22` or `prod-ios-2026-12-22`. Or press **Start new build** and pick **UNTIL Android PRODUCTION** or **UNTIL iOS PRODUCTION**.
+
+- Android goes to every user once Google's review passes.
+- iOS goes to Apple review and goes live by itself when Apple approves it.
+
+Before you press it:
+
+- Nobody has opened this build on a phone. The tests do not show you the screens.
+- Check that the target is `main`.
+- A phone that already updated cannot be rolled back. You fix a mistake with a newer release.
+- **iOS:** the version name must be newer than the one on sale, and the version needs its "What's New" text. Type it in App Store Connect, or add a `release_notes.json` file in the top folder of the repository:
+
+  ```json
+  [{ "language": "en-US", "text": "Bug fixes and small improvements." }]
+  ```
+
+  Change or delete that file afterwards, so old text is not sent again.
+- **iOS, first time:** Codemagic's docs do not say what happens to a version you already prepared in App Store Connect. After the first production build, open the version page and check the text and screenshots while it waits for review.
+
+To give an Android release to only some users first, replace `submit_as_draft: false` in the production workflow with `rollout_fraction: 0.2`, then raise it later in Play Console.
+
 ### After the build
 
-Codemagic emails you. Then:
+Codemagic emails you. After a test build:
 
 - **Android:** testers get it from Play internal testing. To release it to everyone: Play Console → UNTIL → Test and release → Internal testing → **Promote release** → Production.
 - **iOS:** wait for Apple to finish processing, then test in TestFlight. To release: App Store Connect → your version → choose the build → submit for review.
@@ -121,7 +147,8 @@ There is an app for iPhone (iOS 26 or later) and Android (9 or later), and the w
 
 - This repository is public. Never put a key or password in code, a chat, an issue or a pull request.
 - Claude's cloud environment variables can be read by anyone who uses that environment. Do not put store keys there; the tests need none.
-- Read the changes before you merge, most of all in `codemagic.yaml`. The Play upload account is allowed to publish to real users, so a changed `track:` line matters.
+- Read the changes before you merge, most of all in `codemagic.yaml`. The Play upload account can publish to real users (the production workflow needs that), so a changed `track:` line matters.
+- Make `prod-` tags yourself. Do not ask an agent to do it.
 
 ## Old branches
 
