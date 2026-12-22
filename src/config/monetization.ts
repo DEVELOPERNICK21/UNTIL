@@ -43,6 +43,13 @@ export const TRIAL_REMINDER_DAYS: readonly number[] =
       ]
     : [MONETIZATION_TRIAL_DAYS];
 
+/**
+ * Where the first paywall appears. false: not at the end of setup, before anything was used
+ * (99 of 105 people closed it there), but from PAYWALL_FIRST_ASK_TRIAL_DAY of the free preview.
+ */
+export const PAYWALL_DURING_SETUP: boolean = false;
+export const PAYWALL_FIRST_ASK_TRIAL_DAY = TRIAL_REMINDER_DAYS[0];
+
 export const PAYWALL_DISMISS_COOLDOWN_MS = 48 * MS_PER_HOUR;
 
 /** Legal pages — must be live HTTPS pages used in App Store / Play listing. */
