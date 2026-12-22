@@ -1,177 +1,178 @@
+# UNTIL: build and upload from Codemagic. Guide: docs/RELEASE_FROM_PHONE.md
+#
+# A normal push or merge builds nothing. A build starts only when:
+#   - a tag starting with android- or ios- is created (needs the webhook), or
+#   - someone presses "Start new build" on codemagic.io.
+#
+# Nothing here reaches the public. Android goes to Google Play internal testing and iOS goes
+# to TestFlight. Moving a build to real users is always done by hand in the store console.
+
 workflows:
   android-workflow:
     name: UNTIL Android
-    max_build_duration: 120
     instance_type: mac_mini_m2
+    max_build_duration: 60
 
     triggering:
       events:
-        - push
-      branch_patterns:
-        - pattern: '*'
+        - tag
+      tag_patterns:
+        - pattern: 'android-*'
           include: true
-          source: true
 
     environment:
       groups:
-        - google_play # Must contain secret GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
-        - until_release # REVENUECAT_API_KEY_IOS, REVENUECAT_API_KEY_ANDROID, UNTIL_POSTHOG_API_KEY (secrets)
+        - google_play # GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
+        - until_keys # REVENUECAT_API_KEY_ANDROID, REVENUECAT_API_KEY_IOS, UNTIL_POSTHOG_API_KEY
       android_signing:
-        # Must match Codemagic UI → Code signing identities → Android keystores reference name
+        # Reference name in Codemagic > Code signing identities > Android keystores.
         - UNTILAPP
+      xcode: 27.2 # Picks the build machine image, so tools do not change under us.
+      node: 24.18.0
+      java: 17
       vars:
         PACKAGE_NAME: 'app.until.time'
-        # Firebase Web OAuth client (client_type 3). Required for Google Sign-In in release bundles.
+        # Firebase Web OAuth client (client_type 3). Not a secret. Needed for Google Sign-In.
         UNTIL_GOOGLE_WEB_CLIENT_ID: '150745476537-l5sr6mf0ma7le6qqgk88387fmhgc6p3a.apps.googleusercontent.com'
 
+    cache:
+      cache_paths:
+        - ~/.npm
+        - ~/.gradle/caches
+        - ~/.gradle/wrapper
+
     scripts:
+      - name: Check keys and write .env
+        script: bash scripts/ci/write-release-env.sh android
       - name: Set Android SDK location
         script: |
           echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/android/local.properties"
       - name: Install npm dependencies
+        script: npm ci
+      - name: Run tests
+        script: npx jest --ci
+      - name: Build Android release bundle
         script: |
-          npm install
-      - name: Write release env for Babel inline
-        script: |
-          # .env is gitignored; Babel inlines UNTIL_* / REVENUECAT_* at bundle time.
-          {
-            echo "UNTIL_GOOGLE_WEB_CLIENT_ID=${UNTIL_GOOGLE_WEB_CLIENT_ID}"
-            echo "UNTIL_POSTHOG_API_KEY=${UNTIL_POSTHOG_API_KEY:-}"
-            echo "UNTIL_POSTHOG_HOST=${UNTIL_POSTHOG_HOST:-https://us.i.posthog.com}"
-            echo "REVENUECAT_API_KEY_IOS=${REVENUECAT_API_KEY_IOS:-}"
-            echo "REVENUECAT_API_KEY_ANDROID=${REVENUECAT_API_KEY_ANDROID:-}"
-          } > "$CM_BUILD_DIR/.env"
-          if [ -z "$UNTIL_GOOGLE_WEB_CLIENT_ID" ]; then
-            echo "ERROR: UNTIL_GOOGLE_WEB_CLIENT_ID is empty" >&2
-            exit 1
-          fi
-          if [ -z "$REVENUECAT_API_KEY_ANDROID" ]; then
-            echo "ERROR: REVENUECAT_API_KEY_ANDROID is empty (use goog_ key, never test_)" >&2
-            exit 1
-          fi
-          case "$REVENUECAT_API_KEY_ANDROID" in
-            test_*)
-              echo "ERROR: REVENUECAT_API_KEY_ANDROID must not be a Test Store test_ key in release" >&2
-              exit 1
-              ;;
-          esac
-          echo "Wrote .env with Google Web Client ID + RevenueCat keys"
-      - name: Build Android release AAB
-        script: |
-          set -e
+          set -euo pipefail
+          # Next version code = highest one Google Play has ever received, plus one.
+          # If Play cannot be read, stop: a guessed number is rejected at upload anyway.
           LATEST="$(google-play get-latest-build-number \
             --package-name "$PACKAGE_NAME" \
-            --credentials "@env:GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS" 2>/dev/null || true)"
-          if [ -z "$LATEST" ] || ! [[ "$LATEST" =~ ^[0-9]+$ ]]; then
-            # Fallback above last known Play codes (phone 16, wear 19)
-            UPDATED_BUILD_NUMBER=20
-          else
-            UPDATED_BUILD_NUMBER=$((LATEST + 1))
+            --include-uploaded-builds)"
+          if ! [[ "$LATEST" =~ ^[0-9]+$ ]]; then
+            echo "ERROR: could not read the latest version code from Google Play (got '$LATEST')" >&2
+            exit 1
           fi
-          echo "Using versionCode=$UPDATED_BUILD_NUMBER (Play latest was '${LATEST:-none}')"
-          # Ensure Gradle/Babel child processes see the client id even without .env
-          export UNTIL_GOOGLE_WEB_CLIENT_ID
+          VERSION_CODE=$((LATEST + 1))
+          echo "Using versionCode $VERSION_CODE (Google Play latest is $LATEST)"
           cd android
-          ./gradlew bundleRelease -PuntilVersionCode="$UPDATED_BUILD_NUMBER"
+          # :app only. The Wear OS app is released by hand and has its own version code.
+          ./gradlew :app:bundleRelease -PuntilVersionCode="$VERSION_CODE"
 
     artifacts:
-      - android/app/build/outputs/**/*.aab
-      - android/app/build/outputs/**/*.apk
+      - android/app/build/outputs/bundle/release/*.aab
+      - android/app/build/outputs/mapping/release/mapping.txt
 
     publishing:
       email:
         recipients:
-          - developernick1@gmail.com # Replace with your email
+          - developernick1@gmail.com
         notify:
           success: true
           failure: true
-      # Uncomment and set up for Play Store:
       google_play:
         credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
+        # internal = internal testers only. Do not change this to production.
         track: internal
         submit_as_draft: false
 
-# track value	Where it goes
-# internal
-# Internal testing (what you have now)
-# alpha / closed
-# Closed testing
-# beta / open
-# Open testing
-# production
-# Production (live store)
-
   ios-workflow:
     name: UNTIL iOS
-    max_build_duration: 120
     instance_type: mac_mini_m2
+    max_build_duration: 90
+
+    integrations:
+      # Name of the API key in Codemagic > Settings > Integrations > Developer Portal.
+      app_store_connect: until_asc
 
     triggering:
       events:
-        - push
-      branch_patterns:
-        - pattern: '*'
+        - tag
+      tag_patterns:
+        - pattern: 'ios-*'
           include: true
-          source: true
 
     environment:
       groups:
-        - until_release # REVENUECAT_API_KEY_IOS, REVENUECAT_API_KEY_ANDROID, UNTIL_POSTHOG_API_KEY (secrets)
-      ios_signing:
-        distribution_type: app_store # or ad_hoc for TestFlight/internal
-        bundle_identifier: com.developernick.until
+        - until_keys # REVENUECAT_API_KEY_IOS, REVENUECAT_API_KEY_ANDROID, UNTIL_POSTHOG_API_KEY
+        - ios_signing # CERTIFICATE_PRIVATE_KEY
+      xcode: 27.2
+      node: 24.18.0
+      cocoapods: 1.16.2
       vars:
-        BUNDLE_ID: 'com.developernick.until'
+        APP_APPLE_ID: '6813366004' # App Store Connect > App Information > Apple ID
         XCODE_WORKSPACE: 'UNTIL.xcworkspace'
         XCODE_SCHEME: 'UNTIL'
-        # Same Firebase Web OAuth client as Android. Without it Google Sign-In fails in release.
+        # Same Firebase Web OAuth client as Android. Not a secret.
         UNTIL_GOOGLE_WEB_CLIENT_ID: '150745476537-l5sr6mf0ma7le6qqgk88387fmhgc6p3a.apps.googleusercontent.com'
 
+    cache:
+      cache_paths:
+        - ~/.npm
+        - ~/Library/Caches/CocoaPods
+
     scripts:
+      # The first three steps fail within a minute if something is not set up, before the
+      # long install and build spend free minutes.
+      - name: Check keys and write .env
+        script: bash scripts/ci/write-release-env.sh ios
+      - name: Get Apple signing files
+        script: |
+          set -euo pipefail
+          if [ -z "${CERTIFICATE_PRIVATE_KEY:-}" ]; then
+            echo "ERROR: CERTIFICATE_PRIVATE_KEY is empty (group ios_signing)" >&2
+            exit 1
+          fi
+          keychain initialize
+          # The app, its widgets and its Watch app each need their own profile. --create makes
+          # the distribution certificate and any missing profile the first time.
+          for BUNDLE_ID in com.developernick.until com.developernick.until.widgets com.developernick.until.watchapp; do
+            app-store-connect fetch-signing-files "$BUNDLE_ID" \
+              --type IOS_APP_STORE --create --strict-match-identifier
+          done
+          keychain add-certificates
+      - name: Pick the next build number
+        script: |
+          set -euo pipefail
+          LATEST="$(app-store-connect get-latest-testflight-build-number "$APP_APPLE_ID" --all-versions)"
+          if ! [[ "$LATEST" =~ ^[0-9]+$ ]]; then
+            echo "ERROR: could not read the latest TestFlight build number (got '$LATEST')" >&2
+            exit 1
+          fi
+          echo "IOS_BUILD_NUMBER=$((LATEST + 1))" >> "$CM_ENV"
+          echo "Using build number $((LATEST + 1)) (TestFlight latest is $LATEST)"
       - name: Install npm dependencies
-        script: |
-          npm install
-      - name: Write release env for Babel inline
-        script: |
-          # .env is gitignored; Babel inlines REVENUECAT_* at bundle time.
-          # test_ keys crash release (RevenueCat checkForSimulatedStoreAPIKeyInRelease).
-          {
-            echo "UNTIL_POSTHOG_API_KEY=${UNTIL_POSTHOG_API_KEY:-}"
-            echo "UNTIL_POSTHOG_HOST=${UNTIL_POSTHOG_HOST:-https://us.i.posthog.com}"
-            echo "UNTIL_GOOGLE_WEB_CLIENT_ID=${UNTIL_GOOGLE_WEB_CLIENT_ID:-}"
-            echo "REVENUECAT_API_KEY_IOS=${REVENUECAT_API_KEY_IOS:-}"
-            echo "REVENUECAT_API_KEY_ANDROID=${REVENUECAT_API_KEY_ANDROID:-}"
-          } > "$CM_BUILD_DIR/.env"
-          if [ -z "$UNTIL_GOOGLE_WEB_CLIENT_ID" ]; then
-            echo "ERROR: UNTIL_GOOGLE_WEB_CLIENT_ID is empty" >&2
-            exit 1
-          fi
-          if [ -z "$REVENUECAT_API_KEY_IOS" ]; then
-            echo "ERROR: REVENUECAT_API_KEY_IOS is empty (use appl_ key, never test_)" >&2
-            exit 1
-          fi
-          case "$REVENUECAT_API_KEY_IOS" in
-            test_*)
-              echo "ERROR: REVENUECAT_API_KEY_IOS must not be a Test Store test_ key in release" >&2
-              exit 1
-              ;;
-            appl_*) ;;
-            *)
-              echo "WARNING: REVENUECAT_API_KEY_IOS does not start with appl_" >&2
-              ;;
-          esac
-          echo "Wrote .env with RevenueCat iOS key"
+        script: npm ci
+      - name: Run tests
+        script: npx jest --ci
       - name: Install CocoaPods dependencies
         script: |
-          cd ios && pod install
-      - name: Set up code signing
-        script: |
-          xcode-project use-profiles
+          set -euo pipefail
+          # Guard: without these libraries the link step fails with undefined Sk* symbols.
+          node scripts/ensure-skia-ios-libs.js
+          cd ios
+          pod install
+      - name: Use the signing profiles
+        script: xcode-project use-profiles
       - name: Build IPA
         script: |
+          set -euo pipefail
+          # CURRENT_PROJECT_VERSION on the command line sets the same build number on the app,
+          # the widgets and the Watch app. Apple rejects uploads where they differ.
           xcode-project build-ipa \
             --workspace "$CM_BUILD_DIR/ios/$XCODE_WORKSPACE" \
-            --scheme "$XCODE_SCHEME"
+            --scheme "$XCODE_SCHEME" \
+            --archive-xcargs "COMPILER_INDEX_STORE_ENABLE=NO CURRENT_PROJECT_VERSION=$IOS_BUILD_NUMBER"
 
     artifacts:
       - build/ios/ipa/*.ipa
@@ -180,11 +181,13 @@ workflows:
     publishing:
       email:
         recipients:
-          - developernick1@gmail.com # Replace with your email
+          - developernick1@gmail.com
         notify:
           success: true
           failure: true
-      # Uncomment when App Store Connect API key is added (integrations + app_store_connect):
-      # app_store_connect:
-      #     auth: integration
-      #     submit_to_testflight: true
+      app_store_connect:
+        auth: integration
+        # Upload only. Internal TestFlight testers get it with no Apple review. Nothing is
+        # sent to beta review or to the App Store.
+        submit_to_testflight: false
+        submit_to_app_store: false
