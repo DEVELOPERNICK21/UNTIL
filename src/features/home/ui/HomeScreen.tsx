@@ -231,7 +231,7 @@ export function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenGradient>
+      <ScreenGradient festive paused={!isFocused}>
         <ScrollView
           horizontal
           pagingEnabled

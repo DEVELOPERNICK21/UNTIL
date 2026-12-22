@@ -537,11 +537,20 @@ section h2,
   border-radius: 999px;
 }
 
-/* Ember floats a little, as in the app. */
-.ember-companion-art {
+/* Ember floats a little, as in the app. A holiday hat floats with it. */
+.ember-companion-body {
   position: relative;
   display: block;
   animation: ember-float 3.6s ease-in-out infinite;
+}
+
+.ember-companion-art {
+  display: block;
+}
+
+.ember-companion-hat {
+  position: absolute;
+  inset: 0;
 }
 
 @keyframes ember-float {
@@ -565,7 +574,7 @@ section h2,
 
 @media (prefers-reduced-motion: reduce) {
   .ember-companion--bounce .ember-companion-btn,
-  .ember-companion-art {
+  .ember-companion-body {
     animation: none;
   }
 }

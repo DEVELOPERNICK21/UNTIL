@@ -22,6 +22,7 @@ import {
   type EmberPose,
 } from './emberPose';
 import { subscribeEmberReactions } from './emberReactions';
+import { SEASON_LOOKS, seasonFor } from './season';
 import { emberAccessibility, emberVitals, timeLeftLabel } from './emberTime';
 import { useEmberMotion } from './useEmberMotion';
 import { useReduceMotion } from './useReduceMotion';
@@ -81,6 +82,7 @@ export function EmberMascot({
   const [override, setOverride] = useState<EmberPose | null>(null);
   const [bubble, setBubble] = useState<string | null>(null);
   const pose = override ?? restingPose(mood, sleepy);
+  const season = seasonFor(new Date());
 
   const poseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -220,6 +222,15 @@ export function EmberMascot({
             fadeDuration={0}
             accessible={false}
           />
+          {season ? (
+            <Image
+              source={SEASON_LOOKS[season].hat}
+              style={[styles.hat, { width: body, height: body }]}
+              resizeMode="contain"
+              fadeDuration={0}
+              accessible={false}
+            />
+          ) : null}
         </Animated.View>
       </View>
 
@@ -252,6 +263,11 @@ const styles = StyleSheet.create({
     top: 0,
     right: 0,
     bottom: 0,
+    left: 0,
+  },
+  hat: {
+    position: 'absolute',
+    top: 0,
     left: 0,
   },
   bubbleRow: {

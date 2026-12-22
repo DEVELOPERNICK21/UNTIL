@@ -5,6 +5,7 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 import { EmberMascot } from '../src/shared/ui/EmberMascot';
 import { EMBER_POSE_IMAGES, type EmberPose } from '../src/shared/ui/emberPose';
 import { emitEmberReaction } from '../src/shared/ui/emberReactions';
+import { SEASON_LOOKS } from '../src/shared/ui/season';
 
 // The theme index pulls in the theme store, which reads AsyncStorage.
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -44,7 +45,8 @@ function bubbleText(tree: ReactTestRenderer.ReactTestRenderer) {
 }
 
 beforeEach(() => {
-  jest.useFakeTimers();
+  // An ordinary day: on holiday dates Ember also wears a hat (see the last tests).
+  jest.useFakeTimers({ now: new Date(2026, 5, 15, 12) });
   // Jest mocks AppState.currentState as a function; on a device it is 'active' while the app is open.
   (AppState as { currentState: unknown }).currentState = 'active';
 });
@@ -183,6 +185,25 @@ describe('EmberMascot', () => {
       jest.advanceTimersByTime(20000);
     });
     expect(tree.toJSON()).not.toBeNull();
+    act(() => tree.unmount());
+  });
+
+  it('wears no hat on an ordinary day', async () => {
+    const tree = await render(<EmberMascot progress={0.5} />);
+    expect(tree.root.findAllByType(Image)).toHaveLength(1);
+    act(() => tree.unmount());
+  });
+
+  it.each([
+    ['christmas', new Date(2026, 11, 22, 12)],
+    ['newyear', new Date(2027, 0, 2, 12)],
+  ] as const)('wears the %s hat over whatever pose it is in', async (season, date) => {
+    jest.setSystemTime(date);
+    const tree = await render(<EmberMascot progress={0.5} />);
+    const [body, hat] = tree.root.findAllByType(Image);
+    expect(body.props.source).toBe(EMBER_POSE_IMAGES.idle);
+    expect(hat.props.source).toBe(SEASON_LOOKS[season].hat);
+    expect(hat.props.accessible).toBe(false);
     act(() => tree.unmount());
   });
 });

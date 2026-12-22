@@ -142,10 +142,32 @@ IOS_PX = 300  # the biggest a widget draws Ember is about 100 pt, so 300 px at 3
 ANDROID_PX = 288
 WEB_PX = 192
 WEB_POSES = ['wave', 'happy', 'idle', 'proud', 'calm', 'cheer']
+HAT_SEASONS = ['christmas', 'newyear']
 
 
 def app_pose(name, px):
     return Image.open(os.path.join(OUT, 'ember-%s.webp' % name)).convert('RGBA').resize((px, px), Image.LANCZOS)
+
+
+def ios_imageset(asset, filename, picture, info):
+    folder = os.path.join(IOS_CATALOG, asset + '.imageset')
+    os.makedirs(folder, exist_ok=True)
+    picture.save(os.path.join(folder, filename), optimize=True)
+    write_json(os.path.join(folder, 'Contents.json'), {
+        'images': [{'filename': filename, 'idiom': 'universal', 'scale': '3x'}],
+        'info': info,
+    })
+
+
+def export_hats(info):
+    """The holiday hats from draw_season_hats.py, copied next to the poses."""
+    for season in HAT_SEASONS:
+        ios_imageset('EmberHat' + season.capitalize(), 'ember_hat_%s@3x.png' % season,
+                     app_pose('hat-' + season, IOS_PX), info)
+        app_pose('hat-' + season, ANDROID_PX).save(
+            os.path.join(ANDROID_RES, 'ember_hat_%s.webp' % season), lossless=True, quality=100, method=6)
+        app_pose('hat-' + season, WEB_PX).save(
+            os.path.join(WEB_OUT, 'ember-hat-%s.webp' % season), quality=90, method=6)
 
 
 def write_json(path, data):
@@ -161,18 +183,12 @@ def export_surfaces():
     os.makedirs(ANDROID_RES, exist_ok=True)
     os.makedirs(WEB_OUT, exist_ok=True)
     for name in RESTING_POSES:
-        asset = 'Ember' + name.capitalize()
-        folder = os.path.join(IOS_CATALOG, asset + '.imageset')
-        os.makedirs(folder, exist_ok=True)
-        app_pose(name, IOS_PX).save(os.path.join(folder, 'ember_%s@3x.png' % name), optimize=True)
-        write_json(os.path.join(folder, 'Contents.json'), {
-            'images': [{'filename': 'ember_%s@3x.png' % name, 'idiom': 'universal', 'scale': '3x'}],
-            'info': info,
-        })
+        ios_imageset('Ember' + name.capitalize(), 'ember_%s@3x.png' % name, app_pose(name, IOS_PX), info)
         app_pose(name, ANDROID_PX).save(
             os.path.join(ANDROID_RES, 'ember_%s.webp' % name), lossless=True, quality=100, method=6)
     for name in WEB_POSES:
         app_pose(name, WEB_PX).save(os.path.join(WEB_OUT, 'ember-%s.webp' % name), quality=90, method=6)
+    export_hats(info)
     print('  iOS widgets, Android widgets and website copies')
 
 

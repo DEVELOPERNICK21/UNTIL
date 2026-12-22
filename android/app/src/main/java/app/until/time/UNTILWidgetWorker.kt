@@ -1286,6 +1286,22 @@ class UNTILWidgetWorker(
             }
         }
 
+        /** Holiday looks, on the same dates as the app (src/shared/ui/season.ts). Calendar months start at 0. */
+        private fun emberSeason(date: Calendar): EmberSeason? {
+            val month = date.get(Calendar.MONTH)
+            val day = date.get(Calendar.DAY_OF_MONTH)
+            return when {
+                month == 11 && day >= 15 && day <= 25 -> EmberSeason.CHRISTMAS
+                (month == 11 && day >= 26) || (month == 0 && day <= 10) -> EmberSeason.NEW_YEAR
+                else -> null
+            }
+        }
+
+        private enum class EmberSeason(val hat: Int, val glow: String) {
+            CHRISTMAS(R.drawable.ember_hat_christmas, "#4FA3D9"),
+            NEW_YEAR(R.drawable.ember_hat_newyear, "#9A6BE8"),
+        }
+
         /** The colour of the light around Ember. The flame itself stays orange. */
         private fun emberGlowColor(progress: Double): Int {
             val p = progress.coerceIn(0.0, 1.0)
@@ -1309,7 +1325,8 @@ class UNTILWidgetWorker(
             radius: Float,
             progress: Double,
         ) {
-            val glow = emberGlowColor(progress)
+            val season = emberSeason(Calendar.getInstance())
+            val glow = season?.let { Color.parseColor(it.glow) } ?: emberGlowColor(progress)
             val glowRadius = radius * 1.2f
             val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = android.graphics.RadialGradient(
@@ -1329,12 +1346,14 @@ class UNTILWidgetWorker(
             val picture = BitmapFactory.decodeResource(context.resources, emberPoseRes(progress)) ?: return
             // The picture leaves a margin around the character, so it is drawn a little larger.
             val half = radius * 1.2f
-            canvas.drawBitmap(
-                picture,
-                null,
-                android.graphics.RectF(cx - half, cy - half, cx + half, cy + half),
-                Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG),
-            )
+            val box = android.graphics.RectF(cx - half, cy - half, cx + half, cy + half)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            canvas.drawBitmap(picture, null, box, paint)
+            if (season != null) {
+                // The hat is drawn on the same square as the pose, so it goes in the same box.
+                BitmapFactory.decodeResource(context.resources, season.hat)
+                    ?.let { canvas.drawBitmap(it, null, box, paint) }
+            }
         }
 
         /** Small Ember bitmap for the Tasks corner and the empty Life widget. */

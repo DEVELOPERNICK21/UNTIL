@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LANDING_COPY } from '@/domain';
+import { LANDING_COPY, SEASON_GLOW, seasonFor, type Season } from '@/domain';
 
 type Mood = 'dawn' | 'open' | 'mid' | 'late' | 'dusk';
 
@@ -43,10 +43,14 @@ export function EmberCompanion() {
   // The page is built ahead of time, so the visitor's hour is only known once it runs in their
   // browser. Reading it during the first render would keep the picture from the build hour.
   const [mood, setMood] = useState<Mood>('mid');
+  const [season, setSeason] = useState<Season | null>(null);
   useEffect(() => {
-    setMood(moodFromHour(new Date().getHours()));
+    const now = new Date();
+    setMood(moodFromHour(now.getHours()));
+    setSeason(seasonFor(now));
   }, []);
   const look = MOOD_LOOK[mood];
+  const glow = season ? SEASON_GLOW[season] : look.glow;
 
   const rootRef = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 0, y: 0 });
@@ -236,19 +240,32 @@ export function EmberCompanion() {
       >
         <span
           className="ember-companion-glow"
-          style={{ background: `radial-gradient(circle, ${look.glow} 0%, transparent 70%)` }}
+          style={{ background: `radial-gradient(circle, ${glow} 0%, transparent 70%)` }}
           aria-hidden
         />
-        {/* A small local file that changes on tap, so next/image adds nothing here. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className="ember-companion-art"
-          src={poseSrc(bounce ? TAP_POSE : look.pose)}
-          width={SIZE}
-          height={SIZE}
-          alt=""
-          draggable={false}
-        />
+        <span className="ember-companion-body">
+          {/* A small local file that changes on tap, so next/image adds nothing here. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="ember-companion-art"
+            src={poseSrc(bounce ? TAP_POSE : look.pose)}
+            width={SIZE}
+            height={SIZE}
+            alt=""
+            draggable={false}
+          />
+          {season ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className="ember-companion-hat"
+              src={`/images/ember/ember-hat-${season}.webp`}
+              width={SIZE}
+              height={SIZE}
+              alt=""
+              draggable={false}
+            />
+          ) : null}
+        </span>
       </button>
     </div>
   );
