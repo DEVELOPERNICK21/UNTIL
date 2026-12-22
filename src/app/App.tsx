@@ -36,10 +36,11 @@ import {
 } from '../features/engagement';
 import { schedulePresenceStreakSaver } from '../features/presence';
 import { openScreenFromUrl } from './navigation/deepLinks';
-import { ThemeProvider, useTheme } from '../shared/theme';
+import { handleIncrementCounterUrl } from './navigation/incrementCounterLink';
+import { useTheme } from '../shared/theme';
+import { AppProviders } from './AppProviders';
 import {
   syncWidgetCache,
-  syncCustomCounters,
   syncCustomCountersAfterAdopting,
   syncCountdowns,
   syncDailyTasksWidget,
@@ -48,7 +49,6 @@ import {
   syncPremiumStatus,
 } from '../features/widgets';
 import {
-  incrementCustomCounterUseCase,
   replaceCustomCountersFromSyncUseCase,
   verifySubscriptionUseCase,
   runAppOpenSideEffectsUseCase,
@@ -76,23 +76,6 @@ function refreshPurchasesCustomerInfo(): void {
     .catch(() => {
       /* RevenueCat unreachable */
     });
-}
-
-function handleIncrementCounterUrl(url: string | null): boolean {
-  if (!url || typeof url !== 'string') return false;
-  const normalized = url.trim();
-  if (!normalized.includes('increment-counter') || !normalized.includes('id='))
-    return false;
-  const match = /id=([^&\s]+)/.exec(normalized);
-  const id = match?.[1];
-  if (!id) return false;
-  try {
-    incrementCustomCounterUseCase.execute(decodeURIComponent(id));
-    syncCustomCounters();
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /** Splash display duration (SSOT); passed to SplashScreen for aligned progress animation */
@@ -240,9 +223,9 @@ function App() {
   }
 
   const appTree = (
-    <ThemeProvider>
+    <AppProviders>
       <PostSplashContent />
-    </ThemeProvider>
+    </AppProviders>
   );
 
   return (

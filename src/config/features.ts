@@ -1,6 +1,6 @@
 /**
- * Feature flags — SSOT for enabling/disabling app features.
- * Surfaces use hooks (e.g. useGoalsFeatureEnabled) that read from here or from di/subscription.
+ * Feature flags — what the app does without a server. The `goals_enabled` remote switch
+ * (shared/remoteSwitches) can turn it off; surfaces read it through useGoalsFeatureEnabled.
  */
 
 /**

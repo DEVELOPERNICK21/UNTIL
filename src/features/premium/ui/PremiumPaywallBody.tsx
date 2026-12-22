@@ -28,10 +28,8 @@ import {
   Weight,
   getFontFamilyForWeight,
 } from '../../../shared/theme';
-import {
-  MONETIZATION_FEATURE_FLAGS,
-  LEGAL_URLS,
-} from '../../../config/monetization';
+import { LEGAL_URLS } from '../../../config/monetization';
+import { useRemoteSwitches } from '../../../shared/remoteSwitches/useRemoteSwitches';
 import {
   buildSubscriptionDisclosure,
   formatPaywallSocialProof,
@@ -99,6 +97,7 @@ export function PremiumPaywallBody({
   const { isPremium } = useObserveSubscription();
   const markVisitConverted = usePaywallVisit(source, isPremium);
   const { access } = useAccessControl();
+  const { studentPlanEnabled } = useRemoteSwitches();
   const { timeState } = useObserveTimeState();
   const {
     products,
@@ -423,8 +422,7 @@ export function PremiumPaywallBody({
             </Text>
           </TouchableOpacity>
 
-          {MONETIZATION_FEATURE_FLAGS.studentPlanEnabled &&
-          productIds.yearlyStudent ? (
+          {studentPlanEnabled && productIds.yearlyStudent ? (
             <TouchableOpacity
               onPress={() => {
                 if (isVerified) {

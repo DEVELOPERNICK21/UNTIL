@@ -119,6 +119,13 @@ export const STORAGE_KEYS = {
 
   // Home. Owner: home/services/swipeHint.
   HOME_SWIPE_HINT_SHOWN: 'home.swipeHintShown',
+  /** Id of the banner the person closed. Owner: home/services/bannerDismissal. */
+  HOME_BANNER_DISMISSED: 'home.bannerDismissed',
+
+  /** Last values of the remote switches, for launch and offline. Owner: shared/remoteSwitches/store. */
+  REMOTE_SWITCHES: 'remote.switches',
+  /** Holiday dates set remotely, read by the Android widgets. Owner: shared/platform/widgetSeason. */
+  SEASON_WINDOWS: 'season.windows',
 
   // Task and deadline notifications. Owner: engagement/services/taskDeadlineNotifications.
   TASK_DEADLINE_NOTIFICATIONS_ENABLED: 'taskDeadline.notifications.enabled',

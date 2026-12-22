@@ -1287,14 +1287,45 @@ class UNTILWidgetWorker(
         }
 
         /** Holiday looks, on the same dates as the app (src/shared/ui/season.ts). Calendar months start at 0. */
-        private fun emberSeason(date: Calendar): EmberSeason? {
+        private fun emberSeason(context: Context, date: Calendar): EmberSeason? {
             val month = date.get(Calendar.MONTH)
             val day = date.get(Calendar.DAY_OF_MONTH)
+            remoteSeasonWindows(context)?.let { windows ->
+                return remoteSeason(windows, (month + 1) * 100 + day, date.get(Calendar.YEAR))
+            }
             return when {
                 month == 11 && day >= 15 && day <= 25 -> EmberSeason.CHRISTMAS
                 (month == 11 && day >= 26) || (month == 0 && day <= 10) -> EmberSeason.NEW_YEAR
                 else -> null
             }
+        }
+
+        /** Holiday dates set remotely, written by the app (shared/platform/widgetSeason). Null means built in. */
+        private fun remoteSeasonWindows(context: Context): JSONArray? = try {
+            UntilMmkv.storage(context)?.decodeString("season.windows")?.let { JSONArray(it) }
+        } catch (e: Exception) {
+            null
+        }
+
+        /**
+         * The first window that holds the day wins; an empty list means no holiday look. `from` and
+         * `to` are MMDD numbers for every year, YYYYMMDD numbers for those dates only.
+         */
+        private fun remoteSeason(windows: JSONArray, monthDay: Int, year: Int): EmberSeason? {
+            for (i in 0 until windows.length()) {
+                val window = windows.optJSONObject(i) ?: continue
+                val from = window.optInt("from")
+                val to = window.optInt("to")
+                val day = if (from > 1231) year * 10000 + monthDay else monthDay
+                val inside = if (from <= to) day >= from && day <= to else day >= from || day <= to
+                if (!inside) continue
+                return when (window.optString("look")) {
+                    "christmas" -> EmberSeason.CHRISTMAS
+                    "newyear" -> EmberSeason.NEW_YEAR
+                    else -> null
+                }
+            }
+            return null
         }
 
         private enum class EmberSeason(val hat: Int, val glow: String) {
@@ -1325,7 +1356,7 @@ class UNTILWidgetWorker(
             radius: Float,
             progress: Double,
         ) {
-            val season = emberSeason(Calendar.getInstance())
+            val season = emberSeason(context, Calendar.getInstance())
             val glow = season?.let { Color.parseColor(it.glow) } ?: emberGlowColor(progress)
             val glowRadius = radius * 1.2f
             val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

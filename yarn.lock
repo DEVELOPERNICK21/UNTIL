@@ -2037,7 +2037,7 @@
   dependencies:
     invariant "^2.2.4"
 
-"@react-native-firebase/analytics@^21.12.0":
+"@react-native-firebase/analytics@^21.12.0", "@react-native-firebase/analytics@21.14.0":
   version "21.14.0"
   resolved "https://registry.npmjs.org/@react-native-firebase/analytics/-/analytics-21.14.0.tgz"
   integrity sha512-hWzb/mMCw9DHu3y8tYlSFTcG6cpUNTbnOO8CDKxjmkCRlryU/sU+dT3ih3NlJXiuI6W9wSUy4qigA0SEBCiQlQ==
@@ -2069,6 +2069,11 @@
   version "21.14.0"
   resolved "https://registry.npmjs.org/@react-native-firebase/firestore/-/firestore-21.14.0.tgz"
   integrity sha512-nk8i4le8uQeydRo1JymUCUOWprVK8FUlgtjG0ZG3ne7qt7NvmzgoK59KGwP+G5e8th2wWgACDHmvRrQK6ctXlA==
+
+"@react-native-firebase/remote-config@^21.14.0":
+  version "21.14.0"
+  resolved "https://registry.npmjs.org/@react-native-firebase/remote-config/-/remote-config-21.14.0.tgz"
+  integrity sha512-Zl7ltvDf4oBz3ftb16k6iH98wGfg2852mIzS1ctpL2vZXWnalVmTJW7ct1Hbx7HV+Y07sYzaBTmEUagf9vBY4Q==
 
 "@react-native-google-signin/google-signin@^16.1.4":
   version "16.1.5"

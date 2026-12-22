@@ -56,6 +56,7 @@ import { CountdownHomeCard, useNextCountdownDays } from '../../countdowns';
 import { orderHomeCards, scrollDepthBucket } from '../domain/homeCardOrder';
 import { useSwipeHint } from '../hooks/useSwipeHint';
 import { HomeCardStack } from './HomeCardStack';
+import { HomeBanner } from './HomeBanner';
 import { HOME_ACTION_CLEARANCE, HomeActionButton } from './HomeActionButton';
 import { LockedLifeTile, TimeBlock } from './TimeBlock';
 import { TodayTimeBlock } from './TodayTimeBlock';
@@ -301,6 +302,7 @@ export function HomeScreen() {
                 ) : null}
               </Animated.View>
 
+              <HomeBanner />
               <View style={styles.tileWide}>
                 <TodayTimeBlock
                   index={0}

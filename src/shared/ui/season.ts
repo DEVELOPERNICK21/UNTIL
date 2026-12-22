@@ -1,21 +1,15 @@
 /**
  * Holiday looks. The phone's date decides, every year, with nothing to download or switch on:
  * a Santa hat and snow from 15 to 25 December, then a party hat and confetti from 26 December to
- * 10 January. The iOS widgets, the Android widgets and the website repeat these dates, and
- * __tests__/season.test.ts fails if one of them drifts.
+ * 10 January. The `holiday_looks` remote switch can move those dates for the app and its widgets
+ * (docs/RELEASING_WITHOUT_STORE.md). The iOS widgets, the Android widgets and the website repeat
+ * the built-in dates, and __tests__/season.test.ts fails if one of them drifts.
  */
 
 import type { ImageSourcePropType } from 'react-native';
+import type { Season } from './seasonWindows';
 
-export type Season = 'christmas' | 'newyear';
-
-export function seasonFor(date: Date): Season | null {
-  const month = date.getMonth(); // 0 is January.
-  const day = date.getDate();
-  if (month === 11 && day >= 15 && day <= 25) return 'christmas';
-  if ((month === 11 && day >= 26) || (month === 0 && day <= 10)) return 'newyear';
-  return null;
-}
+export { seasonFor, type Season } from './seasonWindows';
 
 interface SeasonLook {
   /** Drawn on top of any pose: same square, same head position. */
