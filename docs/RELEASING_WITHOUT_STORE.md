@@ -7,7 +7,7 @@ There are three ways a change reaches people. Use the first one that can do the 
 | Christmas and New Year look dates | **Switch** |
 | A message on the Home screen | **Switch** |
 | Turn the Goals screens or the student price off | **Switch** |
-| Wording, screens or bugs in the JavaScript (`src/`) | **Over-the-air update** (not set up yet) |
+| Wording, screens or bugs in the JavaScript (`src/`) | **Over-the-air update** ([set up once](#set-up-once-owner) first) |
 | Widgets, Watch app, Dynamic Island, app icon, splash screen | **Store release** |
 | Anything in `ios/` or `android/`, a new permission, a new library with native code, a React Native upgrade | **Store release** |
 | New artwork inside a widget (for example a new hat) | **Store release** |
@@ -93,22 +93,78 @@ It takes as long to reach phones as publishing did. A banner someone closed stay
 
 ## Over-the-air updates
 
-**Not set up yet.** The two options, their cost and what each needs from you are in [OTA_OPTIONS.md](./OTA_OPTIONS.md).
+[Hot Updater](https://hot-updater.dev) on your own Cloudflare account. The app side is built in but **switched off**: a build without `UNTIL_OTA_URL` and `UNTIL_OTA_API_KEY` never looks for an update.
 
-An update can replace the JavaScript and the pictures the JavaScript loads. It can never change widgets, the Watch app or any native code. If new JavaScript needs a new native method, it must either cope without it or ship in a store release.
+An update replaces the JavaScript and the pictures the JavaScript loads. It can never change widgets, the Watch app or any native code.
 
-Rules for either option:
+**What a phone does:** it asks for an update each time the app starts, downloads in the background and uses it at the following start. After a rollback, the app restarts itself once. An update that fails before the first screen is undone by the phone (Android closes once and then opens normally; iOS reloads). A crash later than that is not undone, so watch Crashlytics.
 
-1. Publish only from a commit that is merged and tested on a release build.
-2. Tie each update to the native version it was built for.
-3. Send it to a small share first, watch crashes and reviews for a day, then widen.
-4. Know the rollback command before you publish.
+**Which phones get it:** only builds whose native code matches the one the update was made for (the "fingerprint", recorded in `fingerprint.json`). Debug builds never update.
 
-| | Hot Updater | Expo EAS Update |
-|---|---|---|
-| Publish to 10% | `npx hot-updater deploy -p ios -r 10` (then `-p android`) | `eas update --channel production --rollout-percentage=10` |
-| Widen | `npx hot-updater bundle update <id> --rollout-cohort-count 1000 -y` (1000 is everyone) | `eas update:edit` |
-| Roll back | Disable the release in `npx hot-updater console` | `eas update:revert-update-rollout` during a rollout, `eas update:rollback` after |
+### Set up once (owner)
+
+1. Update Node on the Mac to 24.22.1 or later: `nvm install 24` then `nvm alias default 24`. The update tool refuses older versions.
+2. In the Cloudflare dashboard, open **Storage & databases → R2** and turn it on. Cloudflare asks for a payment card even though the first 10 GB are free.
+3. Add the tools: `yarn add --dev --exact hot-updater@1.2.9 @hot-updater/cloudflare@1.2.9`, then `npm install --package-lock-only --ignore-scripts`.
+4. Run `npx hot-updater init --build react-native-cli --provider cloudflare`. It signs you in to Cloudflare and asks for two tokens that you create: D1 (**D1 Edit**) and R2 (**Object Read & Write**). Keep the app code that is already in this repository if it offers to change it.
+5. Put the server address and the client key it prints into `.env` as `UNTIL_OTA_URL` and `UNTIL_OTA_API_KEY`, and into the Codemagic group `until_release`.
+6. Commit `hot-updater.config.ts` and `fingerprint.json`. **Never commit `.env.hotupdater`**: it holds your server's secrets.
+7. If Codemagic builds the app, set its `node` version to 24.22.1 or later too.
+8. **Decide about signing now** (below), then ship a store release. Say in the review notes that the app downloads JavaScript fixes.
+9. Before that release reaches the public, publish a small test update to the TestFlight or internal-testing build, see it arrive, and roll it back.
+
+### Signing (recommended, decide before the release)
+
+With signing, phones refuse any update not signed with your key, so someone who gets into your Cloudflare account still cannot push code to your users. The public key has to be inside the store build: adding or removing it later needs another store release.
+
+```bash
+npx hot-updater secrets issue bundle-signing-key
+```
+
+Add `signing: secret("bundle-signing-key"),` to `hot-updater.config.ts` (with `secret` imported from `hot-updater`), then put the public key into the iOS and Android projects and commit:
+
+```bash
+npx hot-updater keys export-public
+```
+
+### Publish
+
+1. Merge to `main`, check `main` out, run `yarn install`.
+2. Try the change on a release build.
+3. Publish to 10% of phones, one platform at a time:
+
+```bash
+yarn ota:publish ios
+```
+
+```bash
+yarn ota:publish android
+```
+
+It refuses if a key in `.env` is missing or is a test key, or the code is not committed and on `main`. The keys are baked into the update, so a wrong one would break purchases or cut phones off from later updates.
+
+4. Watch Crashlytics for a day. Reports carry `ota_bundle`, the id of the JavaScript that was running.
+5. Widen to everyone (1000 is 100%, 250 is 25%):
+
+```bash
+npx hot-updater bundle update <id> --rollout-cohort-count 1000 -y
+```
+
+`npx hot-updater bundle list --platform ios` shows the ids.
+
+### Roll back
+
+```bash
+npx hot-updater bundle disable <id> -y
+```
+
+Phones that have it go back to the previous update, or to the JavaScript in the app, the next time they check. Then fix the code and publish again.
+
+### After any native change
+
+A change in `ios/`, `android/` or to a library with native code needs a store release. Before building it, run `npx hot-updater fingerprint create` and commit `fingerprint.json`. Publishing stops with "Fingerprint mismatch" if you forget.
+
+After that, updates made from `main` reach only the new release. To fix an older version still in use, publish from a branch made from that release.
 
 ---
 

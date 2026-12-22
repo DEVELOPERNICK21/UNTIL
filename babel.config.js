@@ -16,6 +16,8 @@ module.exports = {
           'UNTIL_GOOGLE_WEB_CLIENT_ID',
           'REVENUECAT_API_KEY_IOS',
           'REVENUECAT_API_KEY_ANDROID',
+          'UNTIL_OTA_URL',
+          'UNTIL_OTA_API_KEY',
         ],
       },
     ],
