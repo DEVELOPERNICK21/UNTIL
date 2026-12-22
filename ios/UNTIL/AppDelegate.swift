@@ -1,6 +1,7 @@
 import UIKit
 import os
 import FirebaseCore
+import HotUpdater
 import React
 import React_RCTAppDelegate
 import RCTLinking
@@ -139,7 +140,8 @@ class ReactNativeDelegate: RCTDefaultReactNativeFactoryDelegate {
 #if DEBUG
     RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")
 #else
-    Bundle.main.url(forResource: "main", withExtension: "jsbundle")
+    // The newest over-the-air update this build can run, else the bundle it shipped with.
+    HotUpdater.bundleURL()
 #endif
   }
 }

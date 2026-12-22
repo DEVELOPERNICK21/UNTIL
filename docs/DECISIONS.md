@@ -205,6 +205,18 @@ Single Source of Truth for each concern:
 
 ---
 
+## ADR-17: Over-the-Air Updates Are Off Until Configured and Tied to the Native Code
+
+**Status:** Accepted (2026-12-22)
+
+**Context:** JavaScript fixes should reach people without a store release. Hot Updater on the owner's Cloudflare account was chosen over Expo EAS Update, which would have raised the lowest iOS to 16.4 (see `OTA_OPTIONS.md`).
+
+**Decision:** The app looks for updates only when a server address and client key are in the build. An update is offered only to builds with the same native fingerprint. Publishing goes through `yarn ota:publish`, which starts at 10% and refuses missing or test keys and unmerged code.
+
+**Consequences:** Without configuration the app behaves as before. A store release that can update must be built with the Hot Updater CLI (Node 24.22.1+) and a committed `fingerprint.json`. Updates for an older store version must be made from that release's code.
+
+---
+
 ## Adding New ADRs
 
 When making a significant architectural decision:
