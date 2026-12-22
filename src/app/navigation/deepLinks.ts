@@ -6,7 +6,6 @@
  * Counters...) instead of only opening Home.
  */
 
-import { registerAppLinkOpener } from '../../shared/navigation/appLinks';
 import { rootNavigationRef } from '../../shared/navigation/rootNavigationRef';
 import { QUICK_RELIEF } from '../../features/pause';
 import {
@@ -52,6 +51,3 @@ export function openScreenFromUrl(url: string | null): boolean {
   }, READY_POLL_MS);
   return true;
 }
-
-// Features open these links through shared/navigation/appLinks.
-registerAppLinkOpener(openScreenFromUrl);

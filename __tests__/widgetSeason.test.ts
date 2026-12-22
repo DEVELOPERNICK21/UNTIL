@@ -2,8 +2,6 @@
  * The widgets draw the holiday hat themselves, so remote dates have to reach native code: through
  * the shared MMKV file on Android and through the App Group (WidgetBridge) on iOS.
  */
-import fs from 'fs';
-import path from 'path';
 import { NativeModules, Platform } from 'react-native';
 
 const mockStorage = new Map<string, string>();
@@ -18,7 +16,11 @@ import { pushSeasonWindows } from '../src/shared/platform/widgetSeason';
 const windows = [{ look: 'christmas' as const, from: 1201, to: 1225 }];
 const setSeasonWindows = jest.fn();
 const updateWidgets = jest.fn();
-const read = (file: string) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+// The app's tsconfig has no Node types, so these are required rather than imported.
+declare const __dirname: string;
+const fs = require('fs');
+const path = require('path');
+const read = (file: string): string => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 beforeEach(() => {
   mockStorage.clear();

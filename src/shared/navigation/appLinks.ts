@@ -1,6 +1,6 @@
 /**
  * Lets a feature open an `until://open/<Screen>` link without importing the app shell, which owns
- * the list of screens a link may open and registers itself here (app/navigation/deepLinks).
+ * the list of screens a link may open. app/AppProviders registers the opener here.
  */
 
 type AppLinkOpener = (url: string) => boolean;
