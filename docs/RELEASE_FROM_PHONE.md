@@ -91,13 +91,15 @@ The pipeline does not care who wrote the code. The path is always:
 
 The agent cannot show you the running app. Your first real look is the internal test build, so keep changes small.
 
+**Merging:** `main` asks for one review, and GitHub does not let you review your own pull request. As the owner, tick **Merge without waiting for requirements to be met** on github.com. If the GitHub app does not offer it, merge in the phone's browser. Look at the **Tests** check first, because this tick skips it too.
+
 ### Claude
 
 1. Once: open <https://claude.ai/code> in a browser, connect GitHub and allow it to use UNTIL.
 2. In the Claude app, open the **Code** tab, choose UNTIL and branch `main`, and describe the change.
 3. Ask it to open a pull request.
 4. If the check is red, tell it: "Watch this pull request and fix the CI failures."
-5. Merge in the GitHub app or on github.com.
+5. Merge (see "Merging" above).
 
 It needs a Pro, Max, Ultra or Team plan (or an Enterprise seat with Claude Code). It works on a Linux machine in the cloud, so it can edit code and run the tests, but it cannot build the iPhone app. ([Docs](https://code.claude.com/docs/en/claude-code-on-the-web), [mobile](https://code.claude.com/docs/en/mobile))
 
@@ -113,7 +115,7 @@ Then open it from the Claude app. The Mac must stay on. ([Docs](https://code.cla
 
 ### Cursor (now called Grok Build)
 
-There is an app for iPhone (iOS 26 or later) and Android (9 or later), and the website <https://cursor.com/agents>. Cloud agents need a paid plan that includes them; the free and Plus plans do not. The agent works on its own branch and opens a pull request, which you can merge in the app. After that the path is the same. ([Docs](https://cursor.com/docs/cloud-agent/mobile))
+There is an app for iPhone (iOS 26 or later) and Android (9 or later), and the website <https://cursor.com/agents>. Cloud agents need a paid plan that includes them; the free and Plus plans do not. The agent works on its own branch and opens a pull request, which you can merge in the app. After that the path is the same. ([Docs](https://docs.grok.com/build/agents-window/cloud-agent/mobile))
 
 ## Keep it safe
 
