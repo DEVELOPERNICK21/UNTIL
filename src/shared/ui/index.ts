@@ -18,7 +18,6 @@ export { EmberMascot as Ember } from './EmberMascot';
 export { Ember as EmberDial } from './Ember';
 export type { EmberMood } from './Ember';
 export { ScreenGradient } from './ScreenGradient';
-export { FAB } from './FAB';
 export { PieChart } from './PieChart';
 export type { PieSegment } from './PieChart';
 export { BarChart } from './BarChart';

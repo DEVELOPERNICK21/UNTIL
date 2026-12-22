@@ -4,6 +4,7 @@
  */
 
 export { useOpenTasksToday } from './hooks/useOpenTasksToday';
+export { useTodayTasks } from './hooks/useTodayTasks';
 export { DailyTasksScreen } from './ui/DailyTasksScreen';
 export { GoalDetailScreen } from './ui/GoalDetailScreen';
 export { MonthlyGoalsScreen } from './ui/MonthlyGoalsScreen';
