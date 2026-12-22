@@ -70,7 +70,7 @@ export type AnalyticsEventName =
   | 'onboarding_paywall_result'
   | 'countdown_home_card_tapped'
   | 'home_card_impression'
-  | 'home_more_cards_tapped'
+  | 'home_more_cards_tapped' | 'home_action_tap'
   | 'home_scroll_depth'
   | 'task_added'
   | 'settings_birth_date_saved'

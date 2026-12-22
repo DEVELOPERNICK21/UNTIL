@@ -20,7 +20,6 @@ import {
   ScreenGradient,
   GlassCard,
   Ember,
-  FAB,
 } from '../../../shared/ui';
 import { useObserveTimeState } from '../../time';
 import {
@@ -57,7 +56,7 @@ import { CountdownHomeCard, useNextCountdownDays } from '../../countdowns';
 import { orderHomeCards, scrollDepthBucket } from '../domain/homeCardOrder';
 import { useSwipeHint } from '../hooks/useSwipeHint';
 import { HomeCardStack } from './HomeCardStack';
-import { TasksFabIcon } from './TasksFabIcon';
+import { HOME_ACTION_CLEARANCE, HomeActionButton } from './HomeActionButton';
 import { LockedLifeTile, TimeBlock } from './TimeBlock';
 import { TodayTimeBlock } from './TodayTimeBlock';
 import {
@@ -426,6 +425,14 @@ export function HomeScreen() {
           </View>
         </ScrollView>
 
+        {pageIndex === 0 ? (
+          <HomeActionButton
+            dayProgress={timeState.day ?? 0}
+            bottom={Math.max(insets.bottom, Spacing[2]) + Spacing[3]}
+            onOpenTasks={handleFabPress}
+          />
+        ) : null}
+
         <View
           style={[
             styles.pageDots,
@@ -452,21 +459,6 @@ export function HomeScreen() {
             ]}
           />
         </View>
-
-        {pageIndex === 0 ? (
-          <FAB
-            onPress={handleFabPress}
-            label={t('home.fab.label')}
-            accessibilityLabel={t('home.fab.a11y')}
-            style={{
-              position: 'absolute',
-              right: Spacing[4],
-              bottom: Math.max(insets.bottom, Spacing[3]) + Spacing[2],
-            }}
-          >
-            <TasksFabIcon />
-          </FAB>
-        ) : null}
       </ScreenGradient>
     </View>
   );
@@ -480,7 +472,7 @@ const styles = StyleSheet.create({
   content: {
     paddingTop: Spacing[4],
     paddingHorizontal: Spacing[4],
-    paddingBottom: Spacing[7],
+    paddingBottom: HOME_ACTION_CLEARANCE,
   },
   hero: {
     marginBottom: Spacing[1],
