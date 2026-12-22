@@ -119,16 +119,10 @@ export function OnboardingScreen() {
   }, [step, logEvent]);
 
   useEffect(() => {
-    if (step === 'identity') {
-      navigation.navigate('IdentitySetup');
-      return;
-    }
-    if (step === 'life_weeks') {
-      navigation.navigate('LifeWeeksPreview');
-      return;
-    }
-    // Last step. It only asks for money here when PAYWALL_DURING_SETUP is on.
-    if (step === 'paywall') {
+    if (step === 'identity') navigation.navigate('IdentitySetup');
+    else if (step === 'life_weeks') navigation.navigate('LifeWeeksPreview');
+    // The last step asks for money only when PAYWALL_DURING_SETUP is on.
+    else if (step === 'paywall') {
       navigation.navigate(PAYWALL_DURING_SETUP ? 'OnboardingPaywall' : 'AccountPrompt');
     }
   }, [step, navigation]);
