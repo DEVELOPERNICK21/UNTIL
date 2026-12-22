@@ -13,14 +13,29 @@ jest.mock('../src/shared/persistence/mmkv', () => ({
 }));
 
 const access = (over: Partial<AccessState>): AccessState =>
-  ({ isPremium: false, appOpenCount: 2, ...over }) as AccessState;
+  ({ isPremium: false, trialStartDate: START, ...over }) as AccessState;
+const DAY = 24 * 60 * 60 * 1000;
+const START = 1_800_000_000_000;
 
 describe('deferred paywall', () => {
   beforeEach(() => mockStore.clear());
 
-  it('is due from the second open for someone who has not subscribed', () => {
-    expect(shouldShowDeferredPaywall(access({ appOpenCount: 1 }))).toBe(false);
-    expect(shouldShowDeferredPaywall(access({ appOpenCount: 2 }))).toBe(true);
+  it('waits until the free preview is ending', () => {
+    const due = (daysIn: number) =>
+      shouldShowDeferredPaywall(access({}), START + daysIn * DAY);
+    expect(due(0)).toBe(false);
+    expect(due(1.9)).toBe(false);
+    expect(due(2)).toBe(true); // day 3 of 5
+  });
+
+  it('still asks someone who comes back after the preview ended', () => {
+    expect(shouldShowDeferredPaywall(access({}), START + 30 * DAY)).toBe(true);
+  });
+
+  it('does not ask before the preview has started', () => {
+    expect(
+      shouldShowDeferredPaywall(access({ trialStartDate: null }), START + 30 * DAY)
+    ).toBe(false);
   });
 
   it('never shows to a subscriber', () => {

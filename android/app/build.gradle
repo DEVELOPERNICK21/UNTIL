@@ -111,9 +111,9 @@ android {
         // Overridable in CI: ./gradlew bundleRelease -PuntilVersionCode=N
         // Keep above Wear versionCode when both ship in the same Play listing.
         versionCode (
-            (project.findProperty("untilVersionCode") ?: "41").toString().toInteger()
+            (project.findProperty("untilVersionCode") ?: "42").toString().toInteger()
         )
-        versionName "1.4"
+        versionName "1.4.1"
         ndk {
             abiFilters.addAll(appAbis)
         }

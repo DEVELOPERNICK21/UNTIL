@@ -62,7 +62,7 @@ const LEGACY_OVERSIZE: Record<string, number> = {
   'features/premium/ui/PremiumPaywallBody.tsx': 693,
   'features/home/ui/HomeScreen.tsx': 544,
   'features/ember/ui/EmberCompanion.tsx': 762,
-  'features/onboarding/ui/OnboardingScreen.tsx': 423,
+  'features/onboarding/ui/OnboardingScreen.tsx': 419,
   'features/account/ui/AccountPromptScreen.tsx': 690,
   'shared/ui/Ember.tsx': 1624,
   'shared/ui/PeriodGlyph.tsx': 586,

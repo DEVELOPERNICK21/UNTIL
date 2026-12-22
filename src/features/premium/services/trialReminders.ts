@@ -57,6 +57,17 @@ export function recordTrialReminderInAppShown(day: number): void {
   markInAppShown(day);
 }
 
+/** Marks today's and earlier in-app reminders as seen, when the payment screen replaces them. */
+export function skipTrialRemindersThrough(
+  trialStartMs: number,
+  now: number = Date.now()
+): void {
+  const today = getTrialDayIndex(trialStartMs, now);
+  for (const day of TRIAL_REMINDER_DAYS) {
+    if (today >= day) markInAppShown(day);
+  }
+}
+
 export function getTrialReminderMessage(
   day: number,
   yearlyPrice: string = FALLBACK_YEARLY_PRICE

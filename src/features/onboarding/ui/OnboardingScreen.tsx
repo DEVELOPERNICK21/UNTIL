@@ -59,6 +59,7 @@ import {
   getValuesOptions,
 } from './quizContent';
 import { onboardingStepViewProps } from '../domain/analyticsFunnels';
+import { PAYWALL_DURING_SETUP } from '../../../config/monetization';
 
 type AuthNav = NativeStackNavigationProp<AuthStackParamList, 'Onboarding'>;
 
@@ -118,16 +119,11 @@ export function OnboardingScreen() {
   }, [step, logEvent]);
 
   useEffect(() => {
-    if (step === 'identity') {
-      navigation.navigate('IdentitySetup');
-      return;
-    }
-    if (step === 'life_weeks') {
-      navigation.navigate('LifeWeeksPreview');
-      return;
-    }
-    if (step === 'paywall') {
-      navigation.navigate('OnboardingPaywall');
+    if (step === 'identity') navigation.navigate('IdentitySetup');
+    else if (step === 'life_weeks') navigation.navigate('LifeWeeksPreview');
+    // The last step asks for money only when PAYWALL_DURING_SETUP is on.
+    else if (step === 'paywall') {
+      navigation.navigate(PAYWALL_DURING_SETUP ? 'OnboardingPaywall' : 'AccountPrompt');
     }
   }, [step, navigation]);
 

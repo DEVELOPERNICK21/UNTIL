@@ -5,7 +5,9 @@ import {
   getActiveTrialReminderDay,
   recordTrialReminderInAppShown,
   scheduleTrialLocalNotifications,
+  skipTrialRemindersThrough,
 } from '../services/trialReminders';
+import { shouldShowDeferredPaywall } from '../services/deferredPaywall';
 import { logAnalyticsEvent } from '../../../shared/analytics/analytics';
 import { useTranslation } from '../../../shared/i18n/useTranslation';
 
@@ -25,7 +27,15 @@ export function useTrialEndingReminder() {
     }
   }, [access.trialStartDate, isPremium, language]);
 
+  const paywallDue = !isPremium && shouldShowDeferredPaywall(access);
+
   useEffect(() => {
+    // The first payment screen takes this day. Opening it over a popup can freeze Home.
+    if (paywallDue && access.trialStartDate != null) {
+      skipTrialRemindersThrough(access.trialStartDate);
+      setReminderDay(null);
+      return;
+    }
     const day = getActiveTrialReminderDay(
       access.trialStartDate,
       isPremium
@@ -34,7 +44,7 @@ export function useTrialEndingReminder() {
       void logAnalyticsEvent('trial_reminder_shown', { trial_day: day });
     }
     setReminderDay(day);
-  }, [access.trialStartDate, isPremium, access.trialActive]);
+  }, [access.trialStartDate, isPremium, access.trialActive, paywallDue]);
 
   const dismiss = () => {
     if (reminderDay != null) {
