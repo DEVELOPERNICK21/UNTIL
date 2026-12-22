@@ -1,7 +1,8 @@
 /**
  * Newest published UNTIL desktop build on GitHub Releases. The repo also may
  * hold phone releases, so this filters on the `desktop-v*` tag instead of
- * trusting GitHub's "latest". Cached for 10 minutes.
+ * trusting GitHub's "latest". Phone releases (android-*, ios-*) share the list, so ask for
+ * the largest page GitHub gives. Cached for 10 minutes.
  */
 
 import { SITE_CONFIG } from '@/domain/config';
@@ -31,7 +32,7 @@ export interface DesktopRelease {
 export async function getLatestDesktopRelease(): Promise<DesktopRelease | null> {
   try {
     const res = await fetch(
-      `https://api.github.com/repos/${SITE_CONFIG.githubRepo}/releases?per_page=30`,
+      `https://api.github.com/repos/${SITE_CONFIG.githubRepo}/releases?per_page=100`,
       {
         headers: { Accept: 'application/vnd.github+json' },
         next: { revalidate: REVALIDATE_SECONDS },

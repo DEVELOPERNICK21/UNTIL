@@ -1,0 +1,31 @@
+# Runs the tests on every pull request and on main, so a change made from a phone shows a
+# green or red mark before it is merged. Free for this public repository, and it uses no
+# Codemagic minutes. Builds and store uploads are in codemagic.yaml.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.18.0
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx jest --ci
